@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// SPUM 캐릭터의 자동 전투 애니메이션만 담당합니다.
+// SPUM 캐릭터의 자동 전투 애니메이션과 배경 스크롤 연동을 담당합니다.
 // 실제 피해량, HP, 공격 타이밍은 BattleManager가 관리합니다.
 [DisallowMultipleComponent]
 public class PlayerController : MonoBehaviour
@@ -9,22 +9,24 @@ public class PlayerController : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameManager gameManager;
     [SerializeField] private Animator spumAnimator;
+    [SerializeField] private BackgroundScroller backgroundScroller; // 배경 스크롤러 연결
 
-    [Header("Animator Parameters (실제 SPUM 컨트롤러에 맞게 입력)")]
-    [SerializeField] private string attackTrigger = "Attack";
-    [SerializeField] private string hitTrigger = "";
-    [SerializeField] private string deathTrigger = "";
-    [SerializeField] private string runBool = "";
+    [Header("Animator Parameters (SPUM v188 기본값 세팅 완료)")]
+    [SerializeField] private string attackTrigger = "2_Attack";
+    [SerializeField] private string hitTrigger = "3_Damage";
+    [SerializeField] private string deathTrigger = "4_Death";
+    [SerializeField] private string runBool = "1_Move";
     [SerializeField] private string idleBool = "";
 
-    [Header("다음 몬스터 등장 시 달리기 연출 (선택)")]
+    [Header("다음 몬스터 등장 시 달리기 & 배경 스크롤 연출")]
     [SerializeField] private bool playRunOnSpawn = true;
-    [SerializeField, Min(0f)] private float runDuration = 0.4f;
+    [SerializeField, Min(0f)] private float runDuration = 1.0f;
 
     private BattleManager battleManager;
     private Coroutine runRoutine;
     private bool initialized;
     private bool isDead;
+    private bool isRunning;
 
     public Animator SpumAnimator => spumAnimator;
 
@@ -36,6 +38,11 @@ public class PlayerController : MonoBehaviour
 
     private void Start()
     {
+        // if (spumAnimator == null)
+        //     spumAnimator = GetComponentInChildren<Animator>(true);
+
+        // // [테스트용] GameManager 연결 전 달리기 + 배경 스크롤 동작 확인
+        // SetRunning(true);
         if (gameManager == null || gameManager.Battle == null || spumAnimator == null)
         {
             Debug.LogError("PlayerController: GameManager와 SPUM Animator를 Inspector에 연결하세요.", this);
@@ -46,7 +53,7 @@ public class PlayerController : MonoBehaviour
         battleManager = gameManager.Battle;
         initialized = true;
         Subscribe();
-        SetRunning(false); // 처음에는 Idle
+        SetRunning(false); // 처음에는 Idle 및 배경 정지
 
         if (!HasParameter(attackTrigger, AnimatorControllerParameterType.Trigger))
             Debug.LogWarning($"PlayerController: Attack Trigger '{attackTrigger}'를 SPUM Animator에서 찾지 못했습니다.", this);
@@ -85,13 +92,14 @@ public class PlayerController : MonoBehaviour
 
     private void HandlePlayerAttacked()
     {
-        if (isDead) return;
+        // 사망 상태거나 다음 몬스터로 달려가는 중에는 공격 모션 생략
+        if (isDead || isRunning) return;
         TrySetTrigger(attackTrigger);
     }
 
     private void HandleEnemyAttacked()
     {
-        if (battleManager == null || isDead) return;
+        if (battleManager == null || isDead || isRunning) return;
 
         if (battleManager.PlayerHp <= 0)
         {
@@ -143,8 +151,15 @@ public class PlayerController : MonoBehaviour
 
     private void SetRunning(bool running)
     {
+        isRunning = running;
+
+        // 1. 캐릭터 달리기/대기 애니메이션 전환
         TrySetBool(runBool, running);
         TrySetBool(idleBool, !running);
+
+        // 2. 캐릭터가 달릴 때만 배경 스크롤 작동, 멈추면 배경 정지
+        if (backgroundScroller != null)
+            backgroundScroller.SetScrolling(running);
     }
 
     private void TrySetTrigger(string name)
