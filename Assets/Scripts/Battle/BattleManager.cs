@@ -55,9 +55,10 @@ public class BattleManager : MonoBehaviour
         playerTimer += Time.deltaTime;
         enemyTimer += Time.deltaTime;
 
-        if (playerTimer >= playerAttackInterval)
+        float effectiveAttackInterval = GetPlayerAttackInterval();
+        if (playerTimer >= effectiveAttackInterval)
         {
-            playerTimer -= playerAttackInterval;
+            playerTimer -= effectiveAttackInterval;
             PlayerAttack();
         }
         // 플레이어가 방금 적을 죽였다면 더 이상 공격받지 않는다.
@@ -134,7 +135,7 @@ public class BattleManager : MonoBehaviour
 
         combatActive = true;
         // 닿는 순간 첫 공격, 이후는 Inspector의 공격 간격대로 진행.
-        playerTimer = playerAttackInterval;
+        playerTimer = GetPlayerAttackInterval();
         enemyTimer = 0f;
         CombatStarted?.Invoke();
         Changed?.Invoke();
@@ -147,6 +148,13 @@ public class BattleManager : MonoBehaviour
         playerTimer = 0f;
         enemyTimer = 0f;
         return true;
+    }
+
+    // AttackSpeed 1.0은 기존 속도, 1.2는 같은 시간에 20% 더 자주 공격합니다.
+    private float GetPlayerAttackInterval()
+    {
+        float speed = Mathf.Max(0.1f, stats.Current.AttackSpeed);
+        return Mathf.Max(0.1f, playerAttackInterval / speed);
     }
 
     private void OnStatsChanged()
