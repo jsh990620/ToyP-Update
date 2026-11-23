@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Snake_hit
+  m_Name: Wolf_Hit
   serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
@@ -21,11 +21,13 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 21300000, guid: 7190d7bc4af07480e85606daf4eefa98, type: 3}
-    - time: 0.25
-      value: {fileID: 21300000, guid: 3b62573449b574805a3f54ae5dbfbc5a, type: 3}
-    - time: 0.41666666
-      value: {fileID: 21300000, guid: 3b8dc72424c984dbc914869e291f9835, type: 3}
+      value: {fileID: 21300000, guid: 0bd5ddb2076db4907a31600857b63cce, type: 3}
+    - time: 0.16666667
+      value: {fileID: 21300000, guid: 18611b7b949a84a728bf4fdfd453b7f9, type: 3}
+    - time: 0.33333334
+      value: {fileID: 21300000, guid: 8b018418d499a4505865eb5f80f66808, type: 3}
+    - time: 0.5
+      value: {fileID: 21300000, guid: 581e61d2195c847c5be57a70170086eb, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -48,15 +50,16 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 21300000, guid: 7190d7bc4af07480e85606daf4eefa98, type: 3}
-    - {fileID: 21300000, guid: 3b62573449b574805a3f54ae5dbfbc5a, type: 3}
-    - {fileID: 21300000, guid: 3b8dc72424c984dbc914869e291f9835, type: 3}
+    - {fileID: 21300000, guid: 0bd5ddb2076db4907a31600857b63cce, type: 3}
+    - {fileID: 21300000, guid: 18611b7b949a84a728bf4fdfd453b7f9, type: 3}
+    - {fileID: 21300000, guid: 8b018418d499a4505865eb5f80f66808, type: 3}
+    - {fileID: 21300000, guid: 581e61d2195c847c5be57a70170086eb, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.43333334
+    m_StopTime: 0.51666665
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
