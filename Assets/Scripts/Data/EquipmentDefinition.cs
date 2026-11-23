@@ -7,6 +7,8 @@ public enum EquipmentRarity { Common, Rare, Epic }
 [CreateAssetMenu(fileName = "Equipment_", menuName = "Idle RPG/Equipment Definition")]
 public class EquipmentDefinition : ScriptableObject
 {
+    public string visualId;
+    public SPUMEquipmentVisual visualData;
     public string id;
     public string displayName;
     public Sprite icon;
