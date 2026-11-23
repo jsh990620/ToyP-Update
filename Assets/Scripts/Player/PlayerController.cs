@@ -1,112 +1,172 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+// SPUM 캐릭터의 자동 전투 애니메이션만 담당합니다.
+// 실제 피해량, HP, 공격 타이밍은 BattleManager가 관리합니다.
+[DisallowMultipleComponent]
 public class PlayerController : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private PlayerVisual playerVisual;
     [SerializeField] private GameManager gameManager;
+    [SerializeField] private Animator spumAnimator;
 
-    [Header("Movement Settings (다음 적 등장 시 달리기 연출)")]
-    [SerializeField] private float runDuration = 0.4f; // 적이 바뀔 때 달리는 모션 유지 시간
+    [Header("Animator Parameters (실제 SPUM 컨트롤러에 맞게 입력)")]
+    [SerializeField] private string attackTrigger = "Attack";
+    [SerializeField] private string hitTrigger = "";
+    [SerializeField] private string deathTrigger = "";
+    [SerializeField] private string runBool = "";
+    [SerializeField] private string idleBool = "";
+
+    [Header("다음 몬스터 등장 시 달리기 연출 (선택)")]
+    [SerializeField] private bool playRunOnSpawn = true;
+    [SerializeField, Min(0f)] private float runDuration = 0.4f;
 
     private BattleManager battleManager;
     private Coroutine runRoutine;
+    private bool initialized;
+    private bool isDead;
 
-    public PlayerVisual Visual => playerVisual;
+    public Animator SpumAnimator => spumAnimator;
+
+    private void Awake()
+    {
+        if (spumAnimator == null)
+            spumAnimator = GetComponentInChildren<Animator>(true);
+    }
 
     private void Start()
     {
-        if (gameManager == null)
+        if (gameManager == null || gameManager.Battle == null || spumAnimator == null)
         {
-            Debug.LogWarning("PlayerController: GameManager가 연결되지 않았습니다.");
+            Debug.LogError("PlayerController: GameManager와 SPUM Animator를 Inspector에 연결하세요.", this);
+            enabled = false;
             return;
         }
 
-        // 1. BattleManager 이벤트 구독
         battleManager = gameManager.Battle;
-        if (battleManager != null)
-        {
-            battleManager.PlayerAttacked += HandlePlayerAttacked;
-            battleManager.EnemyAttacked += HandleEnemyAttacked;
-            battleManager.EnemySpawned += HandleEnemySpawned;
-        }
+        initialized = true;
+        Subscribe();
+        SetRunning(false); // 처음에는 Idle
 
-        // 2. EquipmentManager 장비 변경 시 외형 갱신 구독
-        if (gameManager.Equipment != null)
-        {
-            // 팀원의 EquipmentManager 이벤트 이름에 맞춰 주석 해제 후 연결
-            // gameManager.Equipment.Changed += RefreshVisuals;
-            RefreshVisuals();
-        }
+        if (!HasParameter(attackTrigger, AnimatorControllerParameterType.Trigger))
+            Debug.LogWarning($"PlayerController: Attack Trigger '{attackTrigger}'를 SPUM Animator에서 찾지 못했습니다.", this);
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            playerVisual.Attack();
-        }
+        // 최초 OnEnable은 GameManager.Awake보다 먼저 실행될 수 있으므로 Start에서 연결합니다.
+        if (initialized) Subscribe();
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        if (battleManager != null)
-        {
-            battleManager.PlayerAttacked -= HandlePlayerAttacked;
-            battleManager.EnemyAttacked -= HandleEnemyAttacked;
-            battleManager.EnemySpawned -= HandleEnemySpawned;
-        }
+        Unsubscribe();
+        StopRun();
+        SetRunning(false);
     }
 
-    // BattleManager에서 플레이어가 공격 계산을 수행할 때마다 자동 호출
+    private void Subscribe()
+    {
+        if (battleManager == null) return;
+        // 중복 구독을 방지합니다.
+        Unsubscribe();
+        battleManager.PlayerAttacked += HandlePlayerAttacked;
+        battleManager.EnemyAttacked += HandleEnemyAttacked;
+        battleManager.EnemySpawned += HandleEnemySpawned;
+    }
+
+    private void Unsubscribe()
+    {
+        if (battleManager == null) return;
+        battleManager.PlayerAttacked -= HandlePlayerAttacked;
+        battleManager.EnemyAttacked -= HandleEnemyAttacked;
+        battleManager.EnemySpawned -= HandleEnemySpawned;
+    }
+
     private void HandlePlayerAttacked()
     {
-        if (playerVisual != null)
-        {
-            playerVisual.Attack();
-        }
+        if (isDead) return;
+        TrySetTrigger(attackTrigger);
     }
 
-    // BattleManager에서 몬스터가 플레이어를 공격할 때마다 자동 호출
     private void HandleEnemyAttacked()
     {
-        if (playerVisual == null) return;
+        if (battleManager == null || isDead) return;
 
-        // 피격 애니메이션 재생
-        playerVisual.Hit();
-
-        // 체력이 0 이하로 떨어졌을 때 사망 연출 (BattleManager에서 즉시 부활하므로 짧게 표시)
-        if (battleManager != null && battleManager.PlayerHp <= 0)
+        if (battleManager.PlayerHp <= 0)
         {
-            playerVisual.Die();
+            isDead = true;
+            StopRun();
+            SetRunning(false);
+            TrySetBool(idleBool, false);
+            TrySetTrigger(deathTrigger);
+        }
+        else
+        {
+            TrySetTrigger(hitTrigger);
         }
     }
 
-    // 새로운 몬스터가 스폰될 때 다음 몬스터로 달려가는 방치형 연출
-    private void HandleEnemySpawned(EnemySnapshot newEnemy)
+    private void HandleEnemySpawned(EnemySnapshot enemy)
     {
-        if (playerVisual == null) return;
+        if (spumAnimator == null) return;
 
-        // 사망 상태였다면 부활 처리
-        playerVisual.Revive();
+        // 이전 적에게 죽은 뒤 새 적이 나오면 Animator를 기본 상태로 복구합니다.
+        if (isDead)
+        {
+            spumAnimator.Rebind();
+            spumAnimator.Update(0f);
+            isDead = false;
+        }
 
-        if (runRoutine != null) StopCoroutine(runRoutine);
-        runRoutine = StartCoroutine(RunToNextEnemyRoutine());
+        StopRun();
+        SetRunning(false);
+
+        if (playRunOnSpawn && runDuration > 0f && HasParameter(runBool, AnimatorControllerParameterType.Bool))
+            runRoutine = StartCoroutine(RunToNextEnemyRoutine());
     }
 
     private IEnumerator RunToNextEnemyRoutine()
     {
-        playerVisual.Run();
+        SetRunning(true);
         yield return new WaitForSeconds(runDuration);
-        playerVisual.Idle();
+        SetRunning(false);
         runRoutine = null;
     }
 
-    public void RefreshVisuals()
+    private void StopRun()
     {
-        if (gameManager == null || gameManager.Equipment == null || playerVisual == null) return;
-        // 장비 외형 갱신 연결부
+        if (runRoutine == null) return;
+        StopCoroutine(runRoutine);
+        runRoutine = null;
+    }
+
+    private void SetRunning(bool running)
+    {
+        TrySetBool(runBool, running);
+        TrySetBool(idleBool, !running);
+    }
+
+    private void TrySetTrigger(string name)
+    {
+        if (HasParameter(name, AnimatorControllerParameterType.Trigger))
+            spumAnimator.SetTrigger(name);
+    }
+
+    private void TrySetBool(string name, bool value)
+    {
+        if (HasParameter(name, AnimatorControllerParameterType.Bool))
+            spumAnimator.SetBool(name, value);
+    }
+
+    private bool HasParameter(string name, AnimatorControllerParameterType type)
+    {
+        if (spumAnimator == null || string.IsNullOrWhiteSpace(name)) return false;
+        foreach (AnimatorControllerParameter parameter in spumAnimator.parameters)
+        {
+            if (parameter.name == name && parameter.type == type)
+                return true;
+        }
+        return false;
     }
 }

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &6526461551602448674
+--- !u!1 &1304954531525781758
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8017120865021795985}
-  - component: {fileID: 1086365333266032746}
-  - component: {fileID: 3666181584367874017}
+  - component: {fileID: 7448681498427805420}
+  - component: {fileID: 6140296304768107060}
+  - component: {fileID: 4817184829275215245}
   m_Layer: 0
   m_Name: SkullKing
   m_TagString: Untagged
@@ -18,13 +18,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8017120865021795985
+--- !u!4 &7448681498427805420
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6526461551602448674}
+  m_GameObject: {fileID: 1304954531525781758}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -33,14 +33,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &1086365333266032746
+--- !u!212 &6140296304768107060
 SpriteRenderer:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6526461551602448674}
+  m_GameObject: {fileID: 1304954531525781758}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -92,20 +92,20 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &3666181584367874017
+--- !u!114 &4817184829275215245
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6526461551602448674}
+  m_GameObject: {fileID: 1304954531525781758}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6f1d5fc131f62144a1d6a71f6284e3f, type: 3}
+  m_Script: {fileID: 11500000, guid: 320b37144c6c95b449b6627ef6d967f1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyView
-  targetSprite: {fileID: 1086365333266032746}
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterAnimator
   animator: {fileID: 0}
-  attackTrigger: 
-  hitTrigger: 
-  deathTrigger: 
+  targetSprite: {fileID: 6140296304768107060}
+  hitFlashDuration: 0.12
+  attackBumpDuration: 0.1
+  attackBumpDistance: 0.15

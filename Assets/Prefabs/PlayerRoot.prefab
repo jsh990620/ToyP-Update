@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3126834447904701828}
-  - component: {fileID: 4434965547902573572}
+  - component: {fileID: 7855767436074016862}
   m_Layer: 0
   m_Name: PlayerRoot
   m_TagString: Untagged
@@ -33,7 +33,7 @@ Transform:
   - {fileID: 257384640771517262}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4434965547902573572
+--- !u!114 &7855767436074016862
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -42,13 +42,18 @@ MonoBehaviour:
   m_GameObject: {fileID: 5538694003967057600}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93fa0b01e0abc9843b746336efce4031, type: 3}
+  m_Script: {fileID: 11500000, guid: 5de18cba75b5b624e980e5c64e0ca8c3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerView
-  game: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  gameManager: {fileID: 0}
   spumAnimator: {fileID: 3160435720674954721}
-  attackTrigger: ATTACK
+  attackTrigger: 2_Attack
   hitTrigger: 
+  deathTrigger: 
+  runBool: 1_Move
+  idleBool: 
+  playRunOnSpawn: 1
+  runDuration: 1
 --- !u!1001 &7325076385704601632
 PrefabInstance:
   m_ObjectHideFlags: 0
