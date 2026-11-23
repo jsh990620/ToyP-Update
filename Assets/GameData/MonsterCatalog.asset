@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: MonsterCatalog
   m_EditorClassIdentifier: Assembly-CSharp::MonsterCatalog
   stages:
-  - {fileID: 11400000, guid: f54df3a32f81edf438b37f76b53fa35d, type: 2}
+  - {fileID: 11400000, guid: 0fdd697defdb776488cb99826afcb4b1, type: 2}
