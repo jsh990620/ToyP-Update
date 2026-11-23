@@ -21,11 +21,14 @@ public class BattleManager : MonoBehaviour
     private float enemyTimer;
     private bool initialized;
     private bool waitingForRespawn;
+    private bool combatActive;
 
+    public bool IsCombatActive => combatActive;
     public int PlayerHp => playerHp;
     public int EnemyHp => enemyHp;
     public EnemySnapshot CurrentEnemy => enemy;
     public event Action Changed;
+    public event Action CombatStarted; // 접근이 끝나서 실제 전투가 시작됨
     public event Action PlayerAttacked; // 플레이어가 몬스터를 때림
     public event Action EnemyAttacked;  // 몬스터가 플레이어를 때림
     public event Action<EnemySnapshot> EnemyKilled;
@@ -47,7 +50,7 @@ public class BattleManager : MonoBehaviour
 
     private void Update()
     {
-        if (!initialized || waitingForRespawn) return;
+        if (!initialized || waitingForRespawn || !combatActive) return;
 
         playerTimer += Time.deltaTime;
         enemyTimer += Time.deltaTime;
@@ -76,6 +79,7 @@ public class BattleManager : MonoBehaviour
         if (enemyHp > 0) return;
 
         waitingForRespawn = true;
+        combatActive = false;
         EnemySnapshot defeated = enemy;
         currency.AddGold(defeated.GoldReward);
         currency.AddLamps(defeated.LampReward);
@@ -96,6 +100,7 @@ public class BattleManager : MonoBehaviour
         if (playerHp > 0) return;
 
         waitingForRespawn = true;
+        combatActive = false;
         stages.OnPlayerDefeated(enemy);
         StartCoroutine(RespawnAfterDelay(true));
     }
@@ -114,10 +119,24 @@ public class BattleManager : MonoBehaviour
 
     private void SpawnEnemy()
     {
+        combatActive = false; // 몬스터가 걸어올 때는 서로 공격하지 않음
         enemy = stages.CreateEnemy();
         enemyHp = enemy.MaxHp;
         enemyTimer = 0f;
         EnemySpawned?.Invoke(enemy);
+        Changed?.Invoke();
+    }
+
+    // EnemyViewSpawner가 몬스터를 전투 위치까지 이동시켰을 때 호출.
+    public void BeginCombat()
+    {
+        if (!initialized || waitingForRespawn || enemy == null || combatActive) return;
+
+        combatActive = true;
+        // 닿는 순간 첫 공격, 이후는 Inspector의 공격 간격대로 진행.
+        playerTimer = playerAttackInterval;
+        enemyTimer = 0f;
+        CombatStarted?.Invoke();
         Changed?.Invoke();
     }
 

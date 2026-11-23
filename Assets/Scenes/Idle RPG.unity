@@ -303,34 +303,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &227694877 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5538694003967057600, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
-  m_PrefabInstance: {fileID: 730261651}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &227694879 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3126834447904701828, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
-  m_PrefabInstance: {fileID: 730261651}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &227694880
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 227694877}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 20f7c448286ecc846a6952d1a14634b7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitFeedback
-  gameManager: {fileID: 1855292426}
-  spumVisualRoot: {fileID: 227694879}
-  damageText: {fileID: 1445120962}
-  flashColor: {r: 1, g: 0.25, b: 0.25, a: 0.6862745}
-  flashDuration: 0.15
-  damageTextDuration: 0.6
 --- !u!1 &342702242
 GameObject:
   m_ObjectHideFlags: 0
@@ -815,25 +787,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerRoot
       objectReference: {fileID: 0}
-    - target: {fileID: 7855767436074016862, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
-      propertyPath: hitTrigger
-      value: 3_Damaged
-      objectReference: {fileID: 0}
-    - target: {fileID: 7855767436074016862, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
+    - target: {fileID: 7139347609850670076, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
+      propertyPath: damageText
+      value: 
+      objectReference: {fileID: 1445120962}
+    - target: {fileID: 7139347609850670076, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
       propertyPath: gameManager
       value: 
       objectReference: {fileID: 1855292426}
     - target: {fileID: 7855767436074016862, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
-      propertyPath: deathTrigger
-      value: 4_Death
-      objectReference: {fileID: 0}
+      propertyPath: gameManager
+      value: 
+      objectReference: {fileID: 1855292426}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 5538694003967057600, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 227694880}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
 --- !u!1 &785940297
 GameObject:

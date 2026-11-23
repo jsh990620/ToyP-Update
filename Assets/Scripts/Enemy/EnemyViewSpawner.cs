@@ -1,73 +1,101 @@
 using UnityEngine;
 
-// 몬스터가 바뀔 때 프리팹을 교체하고 BattleManager 이벤트를 연출로 변환한다.
-// 자체적인 HP / 데미지 / 공격 타이머는 절대 관리하지 않는다.
+// 스테이지 선택은 StageManager, 피해 계산은 BattleManager.
+// 여기서는 몬스터 프리팹의 접근 이동과 연출만 담당합니다.
+[DisallowMultipleComponent]
 public class EnemyViewSpawner : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private GameManager game;
-    [SerializeField] private Transform spawnPoint;
+    [SerializeField] private Transform spawnPoint; // 왼쪽, 화면 바깥이어도 됨
+    [SerializeField] private Transform stopPoint;  // 플레이어 앞 전투 위치
+
+    [Header("Approach")]
+    [SerializeField, Min(0.01f)] private float moveSpeed = 2.5f;
+    [SerializeField, Min(0.001f)] private float arriveDistance = 0.02f;
 
     private GameObject currentEnemyObject;
     private MonsterAnimator currentAnimator;
+    private bool approaching;
+    private BattleManager battle;
 
     private void Start()
     {
-        if (game == null || game.Battle == null || spawnPoint == null)
+        if (game == null || game.Battle == null || spawnPoint == null || stopPoint == null)
         {
-            Debug.LogError("EnemyViewSpawner: GameManager 및 SpawnPoint를 Inspector에 연결하세요.", this);
+            Debug.LogError("EnemyViewSpawner: Game / Spawn Point / Stop Point를 Inspector에 연결하세요.", this);
             enabled = false;
             return;
         }
 
-        game.Battle.EnemySpawned += OnEnemySpawned;
-        game.Battle.PlayerAttacked += OnPlayerAttacked;
-        game.Battle.EnemyAttacked += OnEnemyAttacked;
-        game.Battle.EnemyKilled += OnEnemyKilled;
+        battle = game.Battle;
+        battle.EnemySpawned += OnEnemySpawned;
+        battle.PlayerAttacked += OnPlayerAttacked;
+        battle.EnemyAttacked += OnEnemyAttacked;
+        battle.EnemyKilled += OnEnemyKilled;
 
-        // GameManager.Awake에서 이미 발생한 첫 스폰 이벤트를 놓치지 않도록 한다.
-        if (game.Battle.CurrentEnemy != null)
-            OnEnemySpawned(game.Battle.CurrentEnemy);
+        // GameManager.Awake에서 이미 생성된 첫 몬스터도 화면에 표시.
+        if (battle.CurrentEnemy != null) OnEnemySpawned(battle.CurrentEnemy);
+    }
+
+    private void Update()
+    {
+        if (!approaching || currentEnemyObject == null || stopPoint == null) return;
+
+        Transform enemyTransform = currentEnemyObject.transform;
+        enemyTransform.position = Vector3.MoveTowards(
+            enemyTransform.position,
+            stopPoint.position,
+            moveSpeed * Time.deltaTime);
+
+        if (Vector3.Distance(enemyTransform.position, stopPoint.position) > arriveDistance)
+            return;
+
+        enemyTransform.position = stopPoint.position;
+        approaching = false;
+        currentAnimator?.Moving(false);
+        battle.BeginCombat(); // 이때부터 자동 공격 타이머 작동
     }
 
     private void OnEnemySpawned(EnemySnapshot enemy)
     {
-        if (currentEnemyObject != null)
-            Destroy(currentEnemyObject);
-
+        approaching = false;
+        if (currentEnemyObject != null) Destroy(currentEnemyObject);
         currentEnemyObject = null;
         currentAnimator = null;
 
         if (enemy == null || enemy.Definition == null || enemy.Definition.prefab == null)
         {
-            Debug.LogWarning("몬스터 Definition에 Prefab이 연결되지 않았습니다.", this);
+            Debug.LogError("몬스터 Definition의 Prefab이 비었습니다. 접근/전투가 시작되지 않습니다.", this);
             return;
         }
 
         currentEnemyObject = Instantiate(
-            enemy.Definition.prefab,
-            spawnPoint.position,
-            spawnPoint.rotation,
-            spawnPoint);
-
+            enemy.Definition.prefab, spawnPoint.position, spawnPoint.rotation, transform);
         currentAnimator = currentEnemyObject.GetComponentInChildren<MonsterAnimator>(true);
+        currentAnimator?.Moving(true);
 
-        if (currentAnimator == null)
-            Debug.LogWarning($"{enemy.Name} 프리팹에 MonsterAnimator가 없습니다.", currentEnemyObject);
-        else
-            currentAnimator.Idle(true);
+        MonsterWorldHpUI healthUI = currentEnemyObject.GetComponentInChildren<MonsterWorldHpUI>(true);
+        if (healthUI != null) healthUI.Initialize(battle, enemy);
+        else Debug.LogWarning($"{enemy.Name}: 프리팹에 MonsterWorldHpUI가 없습니다.", currentEnemyObject);
+
+        approaching = true;
     }
 
     private void OnPlayerAttacked() => currentAnimator?.Hit();
     private void OnEnemyAttacked() => currentAnimator?.Attack();
-    private void OnEnemyKilled(EnemySnapshot enemy) => currentAnimator?.Dead();
+    private void OnEnemyKilled(EnemySnapshot enemy)
+    {
+        approaching = false;
+        currentAnimator?.Dead();
+    }
 
     private void OnDestroy()
     {
-        if (game == null || game.Battle == null) return;
-
-        game.Battle.EnemySpawned -= OnEnemySpawned;
-        game.Battle.PlayerAttacked -= OnPlayerAttacked;
-        game.Battle.EnemyAttacked -= OnEnemyAttacked;
-        game.Battle.EnemyKilled -= OnEnemyKilled;
+        if (battle == null) return;
+        battle.EnemySpawned -= OnEnemySpawned;
+        battle.PlayerAttacked -= OnPlayerAttacked;
+        battle.EnemyAttacked -= OnEnemyAttacked;
+        battle.EnemyKilled -= OnEnemyKilled;
     }
 }

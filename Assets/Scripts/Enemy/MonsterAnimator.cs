@@ -8,6 +8,8 @@ public class MonsterAnimator : MonoBehaviour
     [Header("몬스터 프리팹 연결")]
     [SerializeField] private Animator animator;
     [SerializeField] private SpriteRenderer targetSprite;
+    [SerializeField] private Transform effectVisualRoot; // 루트 이동 중 위치 초기화를 피하기 위한 자식 Visual
+    [SerializeField] private string movingBool = "isMoving"; // Animator에 없으면 무시됨
 
     [Header("Animator가 없을 때의 기본 연출")]
     [SerializeField, Min(0f)] private float hitFlashDuration = 0.12f;
@@ -43,7 +45,10 @@ public class MonsterAnimator : MonoBehaviour
         }
         if (targetSprite == null) targetSprite = GetComponentInChildren<SpriteRenderer>(true);
 
-        originalLocalPosition = transform.localPosition;
+        if (effectVisualRoot == null && targetSprite != null && targetSprite.transform != transform)
+            effectVisualRoot = targetSprite.transform;
+        if (effectVisualRoot != null)
+            originalLocalPosition = effectVisualRoot.localPosition;
         if (targetSprite != null) originalColor = targetSprite.color;
     }
 
@@ -51,6 +56,14 @@ public class MonsterAnimator : MonoBehaviour
     {
         if (dead) return;
         SetBoolIfExists(IdleHash, isIdle);
+    }
+
+    public void Moving(bool moving)
+    {
+        if (dead) return;
+        if (!string.IsNullOrWhiteSpace(movingBool))
+            SetBoolIfExists(Animator.StringToHash(movingBool), moving);
+        SetBoolIfExists(IdleHash, !moving);
     }
 
     public void Attack()
@@ -131,7 +144,7 @@ public class MonsterAnimator : MonoBehaviour
 
     private void RestoreVisual()
     {
-        transform.localPosition = originalLocalPosition;
+        if (effectVisualRoot != null) effectVisualRoot.localPosition = originalLocalPosition;
         if (targetSprite != null) targetSprite.color = originalColor;
     }
 
@@ -145,7 +158,7 @@ public class MonsterAnimator : MonoBehaviour
 
     private IEnumerator AttackBump()
     {
-        transform.localPosition = originalLocalPosition + Vector3.left * attackBumpDistance;
+        if (effectVisualRoot != null) effectVisualRoot.localPosition = originalLocalPosition + Vector3.left * attackBumpDistance;
         yield return new WaitForSeconds(attackBumpDuration);
         RestoreVisual();
         effectRoutine = null;

@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 // SPUM 캐릭터의 자동 전투 애니메이션만 담당합니다.
@@ -17,12 +16,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private string runBool = "";
     [SerializeField] private string idleBool = "";
 
-    [Header("다음 몬스터 등장 시 달리기 연출 (선택)")]
-    [SerializeField] private bool playRunOnSpawn = true;
-    [SerializeField, Min(0f)] private float runDuration = 0.4f;
+    [Header("몬스터가 접근하는 동안 제자리 달리기")]
+    [SerializeField] private bool runWhileApproaching = true;
 
     private BattleManager battleManager;
-    private Coroutine runRoutine;
     private bool initialized;
     private bool isDead;
 
@@ -46,7 +43,7 @@ public class PlayerController : MonoBehaviour
         battleManager = gameManager.Battle;
         initialized = true;
         Subscribe();
-        SetRunning(false); // 처음에는 Idle
+        SetRunning(runWhileApproaching && battleManager.CurrentEnemy != null && !battleManager.IsCombatActive);
 
         if (!HasParameter(attackTrigger, AnimatorControllerParameterType.Trigger))
             Debug.LogWarning($"PlayerController: Attack Trigger '{attackTrigger}'를 SPUM Animator에서 찾지 못했습니다.", this);
@@ -61,7 +58,6 @@ public class PlayerController : MonoBehaviour
     private void OnDisable()
     {
         Unsubscribe();
-        StopRun();
         SetRunning(false);
     }
 
@@ -73,6 +69,7 @@ public class PlayerController : MonoBehaviour
         battleManager.PlayerAttacked += HandlePlayerAttacked;
         battleManager.EnemyAttacked += HandleEnemyAttacked;
         battleManager.EnemySpawned += HandleEnemySpawned;
+        battleManager.CombatStarted += HandleCombatStarted;
     }
 
     private void Unsubscribe()
@@ -81,6 +78,7 @@ public class PlayerController : MonoBehaviour
         battleManager.PlayerAttacked -= HandlePlayerAttacked;
         battleManager.EnemyAttacked -= HandleEnemyAttacked;
         battleManager.EnemySpawned -= HandleEnemySpawned;
+        battleManager.CombatStarted -= HandleCombatStarted;
     }
 
     private void HandlePlayerAttacked()
@@ -96,7 +94,6 @@ public class PlayerController : MonoBehaviour
         if (battleManager.PlayerHp <= 0)
         {
             isDead = true;
-            StopRun();
             SetRunning(false);
             TrySetBool(idleBool, false);
             TrySetTrigger(deathTrigger);
@@ -111,7 +108,6 @@ public class PlayerController : MonoBehaviour
     {
         if (spumAnimator == null) return;
 
-        // 이전 적에게 죽은 뒤 새 적이 나오면 Animator를 기본 상태로 복구합니다.
         if (isDead)
         {
             spumAnimator.Rebind();
@@ -119,26 +115,12 @@ public class PlayerController : MonoBehaviour
             isDead = false;
         }
 
-        StopRun();
-        SetRunning(false);
-
-        if (playRunOnSpawn && runDuration > 0f && HasParameter(runBool, AnimatorControllerParameterType.Bool))
-            runRoutine = StartCoroutine(RunToNextEnemyRoutine());
+        SetRunning(runWhileApproaching);
     }
 
-    private IEnumerator RunToNextEnemyRoutine()
+    private void HandleCombatStarted()
     {
-        SetRunning(true);
-        yield return new WaitForSeconds(runDuration);
-        SetRunning(false);
-        runRoutine = null;
-    }
-
-    private void StopRun()
-    {
-        if (runRoutine == null) return;
-        StopCoroutine(runRoutine);
-        runRoutine = null;
+        SetRunning(false); // 몬스터와 만났으므로 Run 종료, 다음 공격 이벤트에서 Attack
     }
 
     private void SetRunning(bool running)
