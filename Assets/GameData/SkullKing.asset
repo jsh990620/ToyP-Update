@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: SkullKing
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
   id: 
-  displayName: 
+  displayName: "\uC2A4\uCEEC \uD0B9"
   prefab: {fileID: 1304954531525781758, guid: f6eca6eb68c1b77469031ad07cf06835, type: 3}
-  maxHp: 100
+  maxHp: 150
   attack: 10
   defense: 0
-  goldReward: 5
+  goldReward: 200
   expReward: 5
   lampDropChance: 0.25
   lampReward: 1

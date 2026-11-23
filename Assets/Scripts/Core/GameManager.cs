@@ -23,6 +23,7 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
+        Debug.Log(Application.persistentDataPath);
         if (equipmentCatalog == null || monsterCatalog == null || battleManager == null)
         {
             Debug.LogError("GameManager: EquipmentCatalog / MonsterCatalog / BattleManager를 Inspector에 연결하세요.");

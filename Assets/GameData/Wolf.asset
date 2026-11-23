@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Wolf
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
   id: 
-  displayName: 
+  displayName: "\uB291\uB300"
   prefab: {fileID: 6464158578711136361, guid: 6dd6d62e9d040414c92e46fda3cb2304, type: 3}
   maxHp: 50
   attack: 5
   defense: 0
-  goldReward: 5
-  expReward: 5
+  goldReward: 50
+  expReward: 10
   lampDropChance: 0.25
   lampReward: 1
