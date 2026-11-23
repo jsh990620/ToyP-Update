@@ -45,6 +45,7 @@ public class GameManager : MonoBehaviour
         IdleRewards = new IdleRewardManager(Data, Currency);
 
         long gold = IdleRewards.ClaimOfflineGold();
+        Debug.Log(Application.persistentDataPath);
         if (gold > 0) Debug.Log($"오프라인 골드 +{gold}");
 
         battleManager.Initialize(Stats, Stages, Currency, Upgrades);

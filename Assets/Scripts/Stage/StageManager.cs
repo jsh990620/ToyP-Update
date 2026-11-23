@@ -32,6 +32,14 @@ public class StageManager
     {
         this.data = data ?? throw new ArgumentNullException(nameof(data));
         this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+
+        // 이전 저장 데이터에서 보스에게 패배한 후 2/2 처치 수가 남아 있던 상태를 정리.
+        // 다시 일반 몬스터를 지정된 수만큼 처치하면 자동으로 보스에 재도전한다.
+        if (data.bossUnlocked && !data.bossChallengeRequested &&
+            data.stageKillCount >= RequiredKills)
+        {
+            data.stageKillCount = 0;
+        }
     }
 
     private StageDefinition GetStageConfig()
@@ -89,23 +97,28 @@ public class StageManager
             data.bossUnlocked = false;
             data.bossChallengeRequested = false;
         }
-        else if (!data.bossUnlocked)
+        else if (!data.bossChallengeRequested)
         {
+            // 보스전 실패 후에도 일반 몬스터 처치 수를 다시 쌓을 수 있어야 한다.
             data.stageKillCount++;
             if (data.stageKillCount >= RequiredKills)
             {
                 data.stageKillCount = RequiredKills;
                 data.bossUnlocked = true;
-                data.bossChallengeRequested = true; // 최초 1회 자동 도전
+                data.bossChallengeRequested = true; // 매번 조건 충족 시 자동 도전
             }
         }
+        Debug.Log($"[Stage] {CurrentStage} 처치 {KillCount}/{RequiredKills}, 보스해금={BossUnlocked}, 보스요청={BossChallengeRequested}");
         Changed?.Invoke();
     }
 
     public void OnPlayerDefeated(EnemySnapshot enemy)
     {
         if (enemy.IsBoss)
-            data.bossChallengeRequested = false; // 보스 실패 후 일반 몬스터 반복 사냥
+        {
+            data.bossChallengeRequested = false;
+            data.stageKillCount = 0; // 일반 몬스터를 다시 RequiredKills마리 잡으면 자동 재도전
+        }
         Changed?.Invoke();
     }
 

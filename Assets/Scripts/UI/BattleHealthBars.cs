@@ -1,47 +1,78 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Canvas에 붙여 Slider 두 개를 연결합니다. 별도 HP 데이터를 보유하지 않습니다.
+// 전투 HP 표시 전용. BattleManager가 이미 계산한 값을 읽기만 한다.
+// 기존 BattleHealthBars.cs를 이 파일로 교체해 사용한다.
 public class BattleHealthBars : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private GameManager game;
+
+    [Header("Sliders")]
     [SerializeField] private Slider playerHpSlider;
     [SerializeField] private Slider enemyHpSlider;
 
+    [Header("Optional TextMeshPro UI")]
+    [SerializeField] private TextMeshProUGUI playerHpText;
+    [SerializeField] private TextMeshProUGUI enemyHpText;
+    [SerializeField] private TextMeshProUGUI enemyNameText;
+
+    private BattleManager battle;
+
     private void Start()
     {
-        if (game == null || game.Battle == null)
+        // GameManager.Awake()에서 전투가 초기화된 뒤 구독한다.
+        if (game == null || game.Battle == null || game.Stats == null)
         {
-            Debug.LogError("BattleHealthBars: GameManager를 연결하세요.", this);
+            Debug.LogError("BattleHealthBars: GameManager / Battle / Stats 연결을 확인하세요.", this);
             enabled = false;
             return;
         }
 
-        game.Battle.Changed += Refresh;
+        battle = game.Battle;
+        battle.Changed += Refresh;
         Refresh();
     }
 
     private void Refresh()
     {
+        if (battle == null || game.Stats == null) return;
+
+        int playerMaxHp = Mathf.Max(1, game.Stats.Current.MaxHp);
+        int playerHp = Mathf.Clamp(battle.PlayerHp, 0, playerMaxHp);
+
         if (playerHpSlider != null)
         {
             playerHpSlider.minValue = 0;
-            playerHpSlider.maxValue = Mathf.Max(1, game.Stats.Current.MaxHp);
-            playerHpSlider.value = Mathf.Clamp(game.Battle.PlayerHp, 0, playerHpSlider.maxValue);
+            playerHpSlider.maxValue = playerMaxHp;
+            playerHpSlider.SetValueWithoutNotify(playerHp);
         }
+
+        if (playerHpText != null)
+            playerHpText.text = $"{playerHp:N0} / {playerMaxHp:N0}";
+
+        EnemySnapshot enemy = battle.CurrentEnemy;
+        int enemyMaxHp = enemy != null ? Mathf.Max(1, enemy.MaxHp) : 1;
+        int enemyHp = enemy != null ? Mathf.Clamp(battle.EnemyHp, 0, enemyMaxHp) : 0;
 
         if (enemyHpSlider != null)
         {
-            EnemySnapshot enemy = game.Battle.CurrentEnemy;
             enemyHpSlider.minValue = 0;
-            enemyHpSlider.maxValue = enemy != null ? Mathf.Max(1, enemy.MaxHp) : 1;
-            enemyHpSlider.value = enemy != null ? Mathf.Clamp(game.Battle.EnemyHp, 0, enemyHpSlider.maxValue) : 0;
+            enemyHpSlider.maxValue = enemyMaxHp;
+            enemyHpSlider.SetValueWithoutNotify(enemyHp);
         }
+
+        if (enemyHpText != null)
+            enemyHpText.text = enemy != null ? $"{enemyHp:N0} / {enemyMaxHp:N0}" : "-- / --";
+
+        if (enemyNameText != null)
+            enemyNameText.text = enemy != null ? enemy.Name + (enemy.IsBoss ? " [BOSS]" : "") : "몬스터 없음";
     }
 
     private void OnDestroy()
     {
-        if (game != null && game.Battle != null)
-            game.Battle.Changed -= Refresh;
+        if (battle != null)
+            battle.Changed -= Refresh;
     }
 }
