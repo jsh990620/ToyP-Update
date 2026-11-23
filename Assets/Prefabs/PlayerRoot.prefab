@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3126834447904701828}
   - component: {fileID: 7855767436074016862}
+  - component: {fileID: 7139347609850670076}
   m_Layer: 0
   m_Name: PlayerRoot
   m_TagString: Untagged
@@ -48,12 +49,30 @@ MonoBehaviour:
   gameManager: {fileID: 0}
   spumAnimator: {fileID: 3160435720674954721}
   attackTrigger: 2_Attack
-  hitTrigger: 
-  deathTrigger: 
+  hitTrigger: 3_Damaged
+  deathTrigger: 4_Death
   runBool: 1_Move
   idleBool: 
   playRunOnSpawn: 1
   runDuration: 1
+--- !u!114 &7139347609850670076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5538694003967057600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20f7c448286ecc846a6952d1a14634b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitFeedback
+  gameManager: {fileID: 0}
+  spumVisualRoot: {fileID: 3126834447904701828}
+  damageText: {fileID: 0}
+  flashColor: {r: 1, g: 0.25, b: 0.25, a: 0.6862745}
+  flashDuration: 0.15
+  damageTextDuration: 0.6
 --- !u!1001 &7325076385704601632
 PrefabInstance:
   m_ObjectHideFlags: 0
