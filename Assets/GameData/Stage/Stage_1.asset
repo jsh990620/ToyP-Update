@@ -15,5 +15,5 @@ MonoBehaviour:
   stageNumber: 1
   killsToUnlockBoss: 5
   normalMonsters:
-  - {fileID: 11400000, guid: 04266dcb7700fab458f07aae3967ca3d, type: 2}
-  bossMonster: {fileID: 11400000, guid: ce468941ee6581d4ba6f92704758f35c, type: 2}
+  - {fileID: 11400000, guid: 810173b8d692bfb47b0a6b8935ee7326, type: 2}
+  bossMonster: {fileID: 11400000, guid: e24b332d125ab70449e9f99407d9d64b, type: 2}

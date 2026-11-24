@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
   stageNumber: 1
   killsToUnlockBoss: 10
-  normalMonsters: []
-  bossMonster: {fileID: 0}
+  normalMonsters:
+  - {fileID: 11400000, guid: a8fe6951c2d137c42896eef390ff93b8, type: 2}
+  bossMonster: {fileID: 11400000, guid: ce468941ee6581d4ba6f92704758f35c, type: 2}
