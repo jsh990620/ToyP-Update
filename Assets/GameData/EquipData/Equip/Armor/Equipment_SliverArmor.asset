@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
-  m_Name: Equipment_SilverArmor_red
+  m_Name: Equipment_SliverArmor
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
-  id: Sliver_Armor_red
-  displayName: "\uBD89\uC740 \uC740\uAC11\uC637"
-  icon: {fileID: 2063926097333013154, guid: 49278b333c23b464fbe87f4618639aa0, type: 3}
-  visual: {fileID: 11400000, guid: 23ac635a069dbc5428f1634d4464d764, type: 2}
-  slot: 0
+  id: Sliver_Armor
+  displayName: "\uC740\uAC11\uC637"
+  icon: {fileID: -8707472796148539467, guid: 7c5a293137726445abd2b50a8922119b, type: 3}
+  visual: {fileID: 11400000, guid: c6e0a1fb34ceb16428cda85ee70db9d0, type: 2}
+  slot: 1
   rarity: 0
   minAttack: 0
   maxAttack: 0
