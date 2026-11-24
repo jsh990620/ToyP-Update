@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "\uAD6C\uB9AC \uD22C\uAD6C"
   icon: {fileID: 21300000, guid: 84f507f509f5547a2904b830b2e98874, type: 3}
   visual: {fileID: 11400000, guid: 9b4a943092351a042b62040dc70028e8, type: 2}
-  slot: 0
+  slot: 3
   rarity: 0
   minAttack: 0
   maxAttack: 0
