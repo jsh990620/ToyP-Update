@@ -677,6 +677,7 @@ MonoBehaviour:
   playerAttackInterval: 1
   enemyAttackInterval: 1.5
   respawnDelay: 2
+  backgroundManager: {fileID: 0}
 --- !u!4 &88273646
 Transform:
   m_ObjectHideFlags: 0

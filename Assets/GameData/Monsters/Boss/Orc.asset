@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d38c9b35d43d8a48ab5b97bdcca8fcb, type: 3}
+  m_Name: Orc
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
+  id: 
+  displayName: "\uC624\uD06C \uC804\uC0AC"
+  prefab: {fileID: 2262297513829570114, guid: 74e52c44d00f26e47b6283236ad0836a, type: 3}
+  maxHp: 50
+  attack: 5
+  defense: 0
+  goldReward: 50
+  expReward: 10
+  lampDropChance: 0.25
+  lampReward: 1
