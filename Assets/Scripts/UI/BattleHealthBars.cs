@@ -20,15 +20,28 @@ public class BattleHealthBars : MonoBehaviour
 
     private BattleManager battle;
 
-    private void Start()
+    private void OnEnable()
     {
-        // GameManager.Awake()에서 전투가 초기화된 뒤 구독한다.
-        if (game == null || game.Battle == null || game.Stats == null)
+        if (game == null)
         {
-            Debug.LogError("BattleHealthBars: GameManager / Battle / Stats 연결을 확인하세요.", this);
+            Debug.LogError("BattleHealthBars: GameManager 연결을 확인하세요.", this);
             enabled = false;
             return;
         }
+
+        TryInitialize();
+    }
+
+    private void Update()
+    {
+        if (battle == null) TryInitialize();
+    }
+
+    private void TryInitialize()
+    {
+        if (battle != null || game == null || !game.IsGameStarted ||
+            game.Battle == null || game.Stats == null)
+            return;
 
         battle = game.Battle;
         battle.Changed += Refresh;
@@ -37,7 +50,7 @@ public class BattleHealthBars : MonoBehaviour
 
     private void Refresh()
     {
-        if (battle == null || game.Stats == null) return;
+        if (battle == null || game == null || !game.IsGameStarted || game.Stats == null) return;
 
         int playerMaxHp = Mathf.Max(1, game.Stats.Current.MaxHp);
         int playerHp = Mathf.Clamp(battle.PlayerHp, 0, playerMaxHp);
@@ -70,9 +83,11 @@ public class BattleHealthBars : MonoBehaviour
             enemyNameText.text = enemy != null ? enemy.Name + (enemy.IsBoss ? " [BOSS]" : "") : "몬스터 없음";
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
         if (battle != null)
             battle.Changed -= Refresh;
+
+        battle = null;
     }
 }

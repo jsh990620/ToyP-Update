@@ -37,6 +37,8 @@ public class BattleManager : MonoBehaviour
     public void Initialize(PlayerStatsService stats, StageManager stages,
         CurrencyManager currency, UpgradeManager upgrades)
     {
+        if (initialized) return;
+
         this.stats = stats;
         this.stages = stages;
         this.currency = currency;
@@ -44,8 +46,12 @@ public class BattleManager : MonoBehaviour
         stats.Changed += OnStatsChanged;
 
         playerHp = stats.Current.MaxHp;
-        SpawnEnemy();
+        playerTimer = 0f;
+        enemyTimer = 0f;
+        waitingForRespawn = false;
+        combatActive = false;
         initialized = true;
+        SpawnEnemy();
     }
 
     private void Update()
@@ -112,10 +118,10 @@ public class BattleManager : MonoBehaviour
         if (restorePlayerHp)
             playerHp = stats.Current.MaxHp;
 
-        SpawnEnemy();
         playerTimer = 0f;
         enemyTimer = 0f;
         waitingForRespawn = false;
+        SpawnEnemy();
     }
 
     private void SpawnEnemy()
@@ -143,10 +149,10 @@ public class BattleManager : MonoBehaviour
 
     public bool RequestBossChallenge()
     {
-        if (waitingForRespawn || !stages.RequestBossChallenge()) return false;
-        SpawnEnemy();
+        if (!initialized || waitingForRespawn || !stages.RequestBossChallenge()) return false;
         playerTimer = 0f;
         enemyTimer = 0f;
+        SpawnEnemy();
         return true;
     }
 

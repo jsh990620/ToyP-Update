@@ -30,14 +30,32 @@ public class UIUpgradeRow : MonoBehaviour
             return;
         }
 
+        if (!CanUseGame())
+        {
+            upgradeButton.interactable = false;
+            return;
+        }
+
         upgradeButton.onClick.AddListener(Upgrade);
         initialized = true;
         Refresh();
     }
 
+    private bool CanUseGame()
+    {
+        return game != null && game.IsGameStarted &&
+               game.Stats != null && game.Upgrades != null && game.Currency != null;
+    }
+
+    private void Update()
+    {
+        if (!initialized && CanUseGame())
+            Initialize(game);
+    }
+
     public void Refresh()
     {
-        if (!initialized || game == null) return;
+        if (!initialized || !CanUseGame()) return;
 
         PlayerStats stats = game.Stats.Current;
         long cost;
@@ -65,7 +83,7 @@ public class UIUpgradeRow : MonoBehaviour
 
     private void Upgrade()
     {
-        if (!initialized || game == null) return;
+        if (!initialized || !CanUseGame()) return;
 
         bool success;
         switch (upgradeType)

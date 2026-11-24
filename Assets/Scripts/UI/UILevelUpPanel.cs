@@ -2,11 +2,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 게임 데이터를 새 UI에 표시합니다. 기존 GameManager는 수정하지 않습니다.
+// 게임이 시작된 뒤 성장 UI를 초기화합니다.
 [DisallowMultipleComponent]
 public class UILevelUpPanel : MonoBehaviour
 {
-    [Header("씬의 GameRoot")]
+    [Header("GameManager")]
     [SerializeField] private GameManager gameManager;
 
     [Header("Header")]
@@ -24,16 +24,33 @@ public class UILevelUpPanel : MonoBehaviour
 
     private bool initialized;
 
-    private void Start()
+    private void OnEnable()
     {
-        if (gameManager == null || gameManager.Currency == null || gameManager.Upgrades == null ||
-            gameManager.Stats == null || goldText == null || levelValue == null ||
-            expSlider == null || expText == null || attackRow == null || healthRow == null || speedRow == null)
+        if (gameManager == null || goldText == null || levelValue == null ||
+            expSlider == null || expText == null || attackRow == null ||
+            healthRow == null || speedRow == null)
         {
             Debug.LogError("UILevelUpPanel: GameManager 또는 UI 슬롯 연결이 누락되었습니다.", this);
             enabled = false;
             return;
         }
+
+        TryInitialize();
+    }
+
+    private void Update()
+    {
+        if (!initialized) TryInitialize();
+    }
+
+    private void TryInitialize()
+    {
+        if (initialized || gameManager == null || !gameManager.IsGameStarted)
+            return;
+
+        if (gameManager.Currency == null || gameManager.Upgrades == null ||
+            gameManager.Stats == null)
+            return;
 
         attackRow.Initialize(gameManager);
         healthRow.Initialize(gameManager);
@@ -65,11 +82,12 @@ public class UILevelUpPanel : MonoBehaviour
         speedRow.Refresh();
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
         if (!initialized || gameManager == null) return;
         gameManager.Currency.Changed -= Refresh;
         gameManager.Upgrades.Changed -= Refresh;
         gameManager.Stats.Changed -= Refresh;
+        initialized = false;
     }
 }
