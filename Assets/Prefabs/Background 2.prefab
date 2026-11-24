@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5557034244145074265}
-  - component: {fileID: 6080703941261838715}
+  - component: {fileID: 6341475873777256899}
   m_Layer: 0
   m_Name: Background 2
   m_TagString: Untagged
@@ -38,7 +38,7 @@ Transform:
   - {fileID: 1142364515394501175}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6080703941261838715
+--- !u!114 &6341475873777256899
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -52,8 +52,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundScroller
   gameManager: {fileID: 0}
   scrollSpeed: 4
-  loopDistance: 197
-  autoTileSingleSprite: 0
+  loopDistance: 160
+  autoTileSingleSprite: 1
   fallbackCloneCount: 2
   width: 20.48
 --- !u!1001 &677021515154475311
