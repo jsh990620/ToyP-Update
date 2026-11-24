@@ -17,33 +17,57 @@ public class BackgroundManager : MonoBehaviour
 
     [Header("맵 전환 암전 연출 타이밍 (초)")]
     [SerializeField] private float bossDeathWaitTime = 0.8f; // 보스 죽는 모션 대기 시간
-    [SerializeField] private float fadeDuration = 3f;      // 어두워지고 밝아지는 시간
-    [SerializeField] private float blackHoldTime = 0.15f;    // 완전히 어두운 상태 유지 시간
+    [SerializeField] private float fadeDuration = 0.25f;     // 어두워지고 밝아지는 시간
+    [SerializeField] private float blackHoldTime = 0.1f;     // 완전히 어두운 상태 유지 시간
 
     private int currentBackgroundIndex = -1;
     private int lastCheckedStage = -1;
+    private bool hasInitializedStage;
     private Coroutine transitionCoroutine;
 
-    private void Start()
+    private void Awake()
     {
         if (gameManager == null)
             gameManager = FindFirstObjectByType<GameManager>();
 
         SetFadeAlpha(0f);
+    }
 
-        int initialStage = GetCurrentStage();
-        lastCheckedStage = initialStage;
-        ApplyBackgroundImmediate(initialStage);
+    private void Start()
+    {
+        TryInitializeFromSave();
     }
 
     private void Update()
     {
+        // 타이틀에서 Continue로 넘어올 때 Start() 시점에 Data가 아직 없었다면,
+        // Data가 준비된 첫 프레임에 암전 없이 즉시 해당 맵으로 세팅
+        if (!hasInitializedStage)
+        {
+            TryInitializeFromSave();
+            return;
+        }
+
         int stage = GetCurrentStage();
         if (stage != lastCheckedStage)
         {
             lastCheckedStage = stage;
-            UpdateStageBackground(stage);
+            // 일반 스테이지 변경 동기화 시에는 즉시 반영 (보스 암전은 TryStartStageTransition에서만 실행)
+            ApplyBackgroundImmediate(stage);
         }
+    }
+
+    private void TryInitializeFromSave()
+    {
+        if (gameManager == null)
+            gameManager = FindFirstObjectByType<GameManager>();
+
+        if (gameManager == null || gameManager.Data == null) return;
+
+        int initialStage = gameManager.Data.currentStage;
+        lastCheckedStage = initialStage;
+        hasInitializedStage = true;
+        ApplyBackgroundImmediate(initialStage);
     }
 
     private int GetCurrentStage()
@@ -61,8 +85,8 @@ public class BackgroundManager : MonoBehaviour
     }
 
     /// <summary>
-    /// BattleManager가 보스를 처치한 직후 호출합니다.
-    /// 배경 교체가 필요하면 즉시 암전 코루틴을 시작하고 true를 반환합니다.
+    /// BattleManager가 보스를 처치한 직후에만 호출합니다.
+    /// 배경 교체가 필요하면 암전 코루틴을 시작하고 true를 반환합니다.
     /// </summary>
     public bool TryStartStageTransition()
     {
@@ -74,13 +98,11 @@ public class BackgroundManager : MonoBehaviour
         if (targetIndex == currentBackgroundIndex) return false;
 
         lastCheckedStage = stage;
+        hasInitializedStage = true;
         StartTransition(targetIndex);
         return true;
     }
 
-    /// <summary>
-    /// 보스 사망 대기 + 암전 페이드아웃이 완료되어 다음 맵과 적이 등장해도 되는 시간(초)을 반환합니다.
-    /// </summary>
     public float GetBlackoutReadyDelay()
     {
         return bossDeathWaitTime + fadeDuration + (blackHoldTime * 0.5f);
@@ -91,6 +113,8 @@ public class BackgroundManager : MonoBehaviour
         if (stageBackgrounds == null || stageBackgrounds.Length == 0) return;
 
         int targetIndex = CalculateTargetIndex(currentStage);
+        if (currentBackgroundIndex == targetIndex) return;
+
         currentBackgroundIndex = targetIndex;
 
         for (int i = 0; i < stageBackgrounds.Length; i++)
@@ -98,16 +122,6 @@ public class BackgroundManager : MonoBehaviour
             if (stageBackgrounds[i] == null) continue;
             stageBackgrounds[i].SetActive(i == targetIndex);
         }
-    }
-
-    public void UpdateStageBackground(int currentStage)
-    {
-        if (stageBackgrounds == null || stageBackgrounds.Length == 0) return;
-
-        int targetIndex = CalculateTargetIndex(currentStage);
-        if (currentBackgroundIndex == targetIndex) return;
-
-        StartTransition(targetIndex);
     }
 
     private void StartTransition(int targetIndex)
@@ -157,7 +171,6 @@ public class BackgroundManager : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            // 일정한 직선 속도 대신 부드럽고 쫀득한 가감속(Ease-In-Out) 적용
             float alpha = Mathf.SmoothStep(startAlpha, endAlpha, t);
             SetFadeAlpha(alpha);
             yield return null;
