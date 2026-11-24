@@ -2,13 +2,12 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// 기존 게임 데이터/전투 계산 + 연출할 시간을 주는 처치 후 재생성 대기.
-// GameManager, StageManager 등 기존 16개 스크립트와 연동됩니다.
 public class BattleManager : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float playerAttackInterval = 1.0f;
     [SerializeField, Min(0.1f)] private float enemyAttackInterval = 1.5f;
     [SerializeField, Min(0f)] private float respawnDelay = 0.65f;
+    [SerializeField] private BackgroundManager backgroundManager;
 
     private PlayerStatsService stats;
     private StageManager stages;
@@ -28,9 +27,9 @@ public class BattleManager : MonoBehaviour
     public int EnemyHp => enemyHp;
     public EnemySnapshot CurrentEnemy => enemy;
     public event Action Changed;
-    public event Action CombatStarted; // 접근이 끝나서 실제 전투가 시작됨
-    public event Action PlayerAttacked; // 플레이어가 몬스터를 때림
-    public event Action EnemyAttacked;  // 몬스터가 플레이어를 때림
+    public event Action CombatStarted;
+    public event Action PlayerAttacked;
+    public event Action EnemyAttacked;
     public event Action<EnemySnapshot> EnemyKilled;
     public event Action<EnemySnapshot> EnemySpawned;
 
@@ -42,6 +41,9 @@ public class BattleManager : MonoBehaviour
         this.currency = currency;
         this.upgrades = upgrades;
         stats.Changed += OnStatsChanged;
+
+        if (backgroundManager == null)
+            backgroundManager = FindFirstObjectByType<BackgroundManager>();
 
         playerHp = stats.Current.MaxHp;
         SpawnEnemy();
@@ -61,7 +63,6 @@ public class BattleManager : MonoBehaviour
             playerTimer -= effectiveAttackInterval;
             PlayerAttack();
         }
-        // 플레이어가 방금 적을 죽였다면 더 이상 공격받지 않는다.
         if (!waitingForRespawn && enemyTimer >= enemyAttackInterval)
         {
             enemyTimer -= enemyAttackInterval;
@@ -87,7 +88,16 @@ public class BattleManager : MonoBehaviour
         upgrades.GrantExp(defeated.ExpReward);
         EnemyKilled?.Invoke(defeated);
         stages.OnEnemyDefeated(defeated);
-        StartCoroutine(RespawnAfterDelay(false));
+
+        float delay = respawnDelay;
+
+        // 보스 처치 직후 스테이지가 바뀌어 배경 전환이 필요한 경우, 즉시 암전 연출을 시작하고 대기
+        if (backgroundManager != null && backgroundManager.TryStartStageTransition())
+        {
+            delay = Mathf.Max(respawnDelay, backgroundManager.GetBlackoutReadyDelay());
+        }
+
+        StartCoroutine(RespawnAfterDelay(false, delay));
     }
 
     private void EnemyAttack()
@@ -103,12 +113,12 @@ public class BattleManager : MonoBehaviour
         waitingForRespawn = true;
         combatActive = false;
         stages.OnPlayerDefeated(enemy);
-        StartCoroutine(RespawnAfterDelay(true));
+        StartCoroutine(RespawnAfterDelay(true, respawnDelay));
     }
 
-    private IEnumerator RespawnAfterDelay(bool restorePlayerHp)
+    private IEnumerator RespawnAfterDelay(bool restorePlayerHp, float delay)
     {
-        yield return new WaitForSeconds(respawnDelay);
+        yield return new WaitForSeconds(delay);
         if (restorePlayerHp)
             playerHp = stats.Current.MaxHp;
 
@@ -120,7 +130,7 @@ public class BattleManager : MonoBehaviour
 
     private void SpawnEnemy()
     {
-        combatActive = false; // 몬스터가 걸어올 때는 서로 공격하지 않음
+        combatActive = false;
         enemy = stages.CreateEnemy();
         enemyHp = enemy.MaxHp;
         enemyTimer = 0f;
@@ -128,13 +138,11 @@ public class BattleManager : MonoBehaviour
         Changed?.Invoke();
     }
 
-    // EnemyViewSpawner가 몬스터를 전투 위치까지 이동시켰을 때 호출.
     public void BeginCombat()
     {
         if (!initialized || waitingForRespawn || enemy == null || combatActive) return;
 
         combatActive = true;
-        // 닿는 순간 첫 공격, 이후는 Inspector의 공격 간격대로 진행.
         playerTimer = GetPlayerAttackInterval();
         enemyTimer = 0f;
         CombatStarted?.Invoke();
@@ -150,7 +158,6 @@ public class BattleManager : MonoBehaviour
         return true;
     }
 
-    // AttackSpeed 1.0은 기존 속도, 1.2는 같은 시간에 20% 더 자주 공격합니다.
     private float GetPlayerAttackInterval()
     {
         float speed = Mathf.Max(0.1f, stats.Current.AttackSpeed);
