@@ -114,11 +114,13 @@ public class StageManager
 
     public void OnPlayerDefeated(EnemySnapshot enemy)
     {
-        if (enemy.IsBoss)
-        {
-            data.bossChallengeRequested = false;
-            data.stageKillCount = 0; // 일반 몬스터를 다시 RequiredKills마리 잡으면 자동 재도전
-        }
+        // 현재 스테이지의 진행도 초기화
+        data.stageKillCount = 0;
+
+        // 보스 해금 및 도전 상태 초기화
+        data.bossUnlocked = false;
+        data.bossChallengeRequested = false;
+
         Changed?.Invoke();
     }
 
