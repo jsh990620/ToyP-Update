@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
+  m_Name: Equipment_BronzeHelmet
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
+  id: Bronze_Helmet
+  displayName: "\uAD6C\uB9AC \uD22C\uAD6C"
+  icon: {fileID: 21300000, guid: 84f507f509f5547a2904b830b2e98874, type: 3}
+  visual: {fileID: 11400000, guid: 9b4a943092351a042b62040dc70028e8, type: 2}
+  slot: 0
+  rarity: 0
+  minAttack: 0
+  maxAttack: 0
+  minHp: 3
+  maxHp: 5

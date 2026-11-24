@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
-  m_Name: Equipment_ironSword
+  m_Name: Equipment_SilverHelmet
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
-  id: Iron_sword
-  displayName: "\uCCA0\uAC80"
-  icon: {fileID: 0}
-  visual: {fileID: 11400000, guid: 34c175b0e61ae194eb12f79fceb86506, type: 2}
+  id: Silver_Helmet
+  displayName: "\uC740 \uD22C\uAD6C"
+  icon: {fileID: 21300000, guid: 2904f6c2d794c458e898120e51a66cd9, type: 3}
+  visual: {fileID: 11400000, guid: a4ad433b51654144c897b26718fb0d3a, type: 2}
   slot: 0
   rarity: 0
-  minAttack: 3
-  maxAttack: 5
-  minHp: 0
-  maxHp: 0
+  minAttack: 0
+  maxAttack: 0
+  minHp: 3
+  maxHp: 5

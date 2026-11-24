@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
-  m_Name: Equipment_FireGrid
+  m_Name: Equipment_IronSword
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
-  id: Firing_armor
-  displayName: "\uD0C0\uC624\uB974\uB294 \uAC11\uC637"
+  id: Iron_Sword
+  displayName: "\uCCA0\uAC80"
   icon: {fileID: 0}
-  visual: {fileID: 11400000, guid: d5b9044268a83c9428b231906665ec39, type: 2}
-  slot: 1
+  visual: {fileID: 11400000, guid: 34c175b0e61ae194eb12f79fceb86506, type: 2}
+  slot: 0
   rarity: 0
-  minAttack: 0
-  maxAttack: 0
-  minHp: 10
-  maxHp: 15
+  minAttack: 3
+  maxAttack: 5
+  minHp: 0
+  maxHp: 0

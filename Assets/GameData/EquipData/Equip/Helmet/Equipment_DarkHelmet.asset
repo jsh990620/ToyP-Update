@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
+  m_Name: Equipment_DarkHelmet
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
+  id: Dark_Helmet
+  displayName: "\uAC80\uC740 \uD22C\uAD6C"
+  icon: {fileID: 21300000, guid: 9bad6bc83651a47fd87cadff0d08bdc8, type: 3}
+  visual: {fileID: 11400000, guid: 73897e00271ff7040a4605b2cb161298, type: 2}
+  slot: 0
+  rarity: 0
+  minAttack: 0
+  maxAttack: 0
+  minHp: 3
+  maxHp: 5
