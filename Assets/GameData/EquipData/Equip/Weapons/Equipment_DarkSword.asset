@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
-  m_Name: Equipment_FireSword
+  m_Name: Equipment_DarkSword
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   id: Dark_Sword
   displayName: "\uB2E4\uD06C \uC18C\uB4DC"

@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
   m_Name: Equipment_NormalSheild
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
-  id: NormalSheild
+  id: NormalSheld
   displayName: "\uD3C9\uBC94\uD55C \uBC29\uD328"
   icon: {fileID: 0}
   visual: {fileID: 11400000, guid: 26e9fb6263f14304ca9ff26ae34790dd, type: 2}
-  slot: 0
+  slot: 2
   rarity: 0
   minAttack: 0
   maxAttack: 0
