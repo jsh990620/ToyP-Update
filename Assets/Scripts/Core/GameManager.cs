@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private MonsterCatalog monsterCatalog;
     [SerializeField] private BattleManager battleManager;
     [SerializeField] private GameUIController gameUI;
+    [SerializeField] private PlayerVisual playerVisual;
 
     [Header("게임 시작 시 활성화할 오브젝트")]
     [SerializeField] private GameObject gameRoot;
@@ -86,6 +87,8 @@ public class GameManager : MonoBehaviour
         // 각 오브젝트의 Awake/OnEnable/Start가 게임 데이터를 참조할 수 있게 한다.
         gameRoot.SetActive(true);
         gamePanel.SetActive(true);
+        if (playerVisual != null) playerVisual.InitializeEquipment(Equipment);
+        else Debug.LogWarning("GameManager: Player Visual을 연결하면 장비 외형이 적용됩니다.", this);
         if (gameUI != null) gameUI.Initialize(this);
 
         autoSaveTimer = 0f;

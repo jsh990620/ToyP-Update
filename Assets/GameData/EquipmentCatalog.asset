@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e449840b70df3942bc5f0c42af58f6f, type: 3}
   m_Name: EquipmentCatalog
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentCatalog
-  definitions: []
+  definitions:
+  - {fileID: 11400000, guid: 69f24de1a3ad18f438f270591058e332, type: 2}
+  - {fileID: 11400000, guid: a572f2880cbf75c49a3ecef6f7198169, type: 2}
+  - {fileID: 11400000, guid: c94bdcbf2439c4a4788e3caa36b003f2, type: 2}

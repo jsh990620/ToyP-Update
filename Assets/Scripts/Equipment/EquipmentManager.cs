@@ -36,6 +36,11 @@ public class EquipmentManager
     // 획득한 장비는 즉시 인벤토리에 저장한다. UI 선택 여부와 무관하게 보유된다.
     public bool TryDraw(out EquipmentInstance item)
     {
+        return TryDraw(out item, false);
+    }
+
+    public bool TryDraw(out EquipmentInstance item, bool equipImmediately)
+    {
         item = null;
         if (data.inventory.Count >= InventoryCapacity) return false;
 
@@ -54,6 +59,7 @@ public class EquipmentManager
         };
 
         data.inventory.Add(item);
+        if (equipImmediately) EquipInSlot(item, definition.slot);
         Changed?.Invoke();
         return true;
     }
@@ -65,16 +71,21 @@ public class EquipmentManager
         EquipmentDefinition targetDefinition = GetDefinition(target);
         if (targetDefinition == null) return false;
 
+        EquipInSlot(target, targetDefinition.slot);
+        Changed?.Invoke();
+        return true;
+    }
+
+    private void EquipInSlot(EquipmentInstance target, EquipmentSlot slot)
+    {
         foreach (EquipmentInstance item in data.inventory)
         {
             EquipmentDefinition definition = GetDefinition(item);
-            if (definition != null && definition.slot == targetDefinition.slot)
+            if (definition != null && definition.slot == slot)
                 item.isEquipped = false;
         }
 
         target.isEquipped = true;
-        Changed?.Invoke();
-        return true;
     }
 
     public bool TrySell(string instanceId)

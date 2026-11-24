@@ -22,12 +22,21 @@ public class GameUIController : MonoBehaviour
     [SerializeField] private Button hpUpgradeButton;
     [SerializeField] private Button bossButton;
 
+    [Header("Equipment")]
+    [SerializeField] private bool autoEquipOnDraw = true;
+    [SerializeField] private Button previousItemButton;
+    [SerializeField] private Button nextItemButton;
+
     private GameManager game;
     private EquipmentInstance selectedEquipment;
 
     public void Initialize(GameManager gameManager)
     {
         game = gameManager;
+        if (game.Equipment.Inventory.Count > 0)
+            selectedEquipment = game.Equipment.Inventory[game.Equipment.Inventory.Count - 1];
+        if (previousItemButton != null) previousItemButton.onClick.AddListener(PreviousItem);
+        if (nextItemButton != null) nextItemButton.onClick.AddListener(NextItem);
         if (drawButton != null) drawButton.onClick.AddListener(Draw);
         if (equipButton != null) equipButton.onClick.AddListener(Equip);
         if (sellButton != null) sellButton.onClick.AddListener(Sell);
@@ -47,13 +56,29 @@ public class GameUIController : MonoBehaviour
     private void Draw()
     {
         EquipmentInstance item;
-        if (!game.Equipment.TryDraw(out item))
+        if (!game.Equipment.TryDraw(out item, autoEquipOnDraw))
         {
             Log("램프 부족 / 인벤토리 가득 참 / 장비 등급 설정 오류");
             return;
         }
         selectedEquipment = item;
-        Log("장비 뽑기 성공! 장착 또는 판매하세요.");
+        Log(item.isEquipped ? "뽑은 장비를 장착했습니다." : "장비 뽑기 성공! 장착 또는 판매하세요.");
+        Refresh();
+    }
+
+    private void PreviousItem() => SelectRelative(-1);
+    private void NextItem() => SelectRelative(1);
+
+    private void SelectRelative(int direction)
+    {
+        var items = game.Equipment.Inventory;
+        if (items.Count == 0) selectedEquipment = null;
+        else
+        {
+            int index = 0;
+            while (index < items.Count && items[index] != selectedEquipment) index++;
+            selectedEquipment = items[(index + direction + items.Count) % items.Count];
+        }
         Refresh();
     }
 
@@ -69,7 +94,8 @@ public class GameUIController : MonoBehaviour
         if (selectedEquipment == null) return;
         if (game.Equipment.TrySell(selectedEquipment.instanceId))
         {
-            selectedEquipment = null;
+            var items = game.Equipment.Inventory;
+            selectedEquipment = items.Count > 0 ? items[items.Count - 1] : null;
             Log("판매 완료");
         }
         else Log("장착 중인 장비는 판매할 수 없습니다.");
@@ -132,6 +158,8 @@ public class GameUIController : MonoBehaviour
             }
         }
 
+        if (previousItemButton != null) previousItemButton.interactable = game.Equipment.Inventory.Count > 1;
+        if (nextItemButton != null) nextItemButton.interactable = game.Equipment.Inventory.Count > 1;
         if (drawButton != null)
             drawButton.interactable = game.Currency.Lamps > 0 && game.Equipment.Inventory.Count < EquipmentManager.InventoryCapacity;
         if (equipButton != null)
@@ -151,6 +179,8 @@ public class GameUIController : MonoBehaviour
     private void OnDestroy()
     {
         if (game == null) return;
+        if (previousItemButton != null) previousItemButton.onClick.RemoveListener(PreviousItem);
+        if (nextItemButton != null) nextItemButton.onClick.RemoveListener(NextItem);
         game.Currency.Changed -= Refresh;
         game.Equipment.Changed -= Refresh;
         game.Upgrades.Changed -= Refresh;
