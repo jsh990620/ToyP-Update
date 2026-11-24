@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 576d68aed660e1243a9847158508416a, type: 3}
-  m_Name: Visual_woodShield
+  m_Name: Visual_SilverHelmet
   m_EditorClassIdentifier: Assembly-CSharp::SPUMEquipmentVisual
   weaponSprite: {fileID: 0}
-  shieldSprite: {fileID: 21300000, guid: 8a48d37b36401284ab682c6f4001638d, type: 3}
+  shieldSprite: {fileID: 0}
   capeSprite: {fileID: 0}
-  helmetSprite: {fileID: 0}
+  helmetSprite: {fileID: 21300000, guid: 2904f6c2d794c458e898120e51a66cd9, type: 3}
   bodySprite: {fileID: 0}
   leftArmSprite: {fileID: 0}
   rightArmSprite: {fileID: 0}
