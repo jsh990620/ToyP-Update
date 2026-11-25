@@ -10,14 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 459a1acc7ac33cb488d961feb12ae6b7, type: 3}
-  m_Name: SkillData
+  m_Name: Skill_Heal Data
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
-  skillId: slash_01
-  skillName: "\uAC80\uAE30"
-  icon: {fileID: 4184462085654906606, guid: 93fcd6d596344f141971afa2fac8d185, type: 3}
-  skillType: 0
+  skillId: heal_01
+  skillName: "\uD68C\uBCF5"
+  icon: {fileID: -7988450762655460869, guid: 61f2996ee7430a74bb032247882f65c2, type: 3}
+  unlockLevel: 5
+  skillType: 1
   cooldown: 5
-  damageMultiplier: 1.7
+  damageMultiplier: 0
+  healRatio: 0.1
   duration: 0
-  vfxPrefab: {fileID: 9020601131528106578, guid: 4bca59b8d7875d14d9540acc71b127cd, type: 3}
-  animTriggerName: Skill
+  vfxPrefab: {fileID: 6143728751395701979, guid: 5b5bf07855b011b40aa29f246b85bb8b, type: 3}
+  animTriggerName: 

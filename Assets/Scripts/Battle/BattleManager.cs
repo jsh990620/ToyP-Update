@@ -22,6 +22,11 @@ public class BattleManager : MonoBehaviour
     private bool waitingForRespawn;
     private bool combatActive;
 
+    // - 테스트 코드 - 
+    public UpgradeManager Upgrades => upgrades;
+    public CurrencyManager Currency => currency;
+    //
+
     public bool IsCombatActive => combatActive;
     public int PlayerHp => playerHp;
     public int EnemyHp => enemyHp;
@@ -32,7 +37,6 @@ public class BattleManager : MonoBehaviour
     public event Action EnemyAttacked;
     public event Action<EnemySnapshot> EnemyKilled;
     public event Action<EnemySnapshot> EnemySpawned;
-    public event Action<int, bool> EnemyDamaged; // (실제 들어간 데미지, 치명타 여부)
 
     public void Initialize(PlayerStatsService stats, StageManager stages,
         CurrencyManager currency, UpgradeManager upgrades)
@@ -80,45 +84,35 @@ public class BattleManager : MonoBehaviour
     private void PlayerAttack()
     {
         if (enemy == null) return;
-
-        PlayerStats currentStats = stats.Current;
-        int finalDamage = CalculateBasicAttackDamage(currentStats, out bool isCritical);
-
-        ApplyDamageToEnemy(finalDamage, isCritical);
-
-        if (isCritical)
-        {
-            Debug.Log($"[CRIT] {finalDamage}");
-        }
-    }
-
-    private int CalculateBasicAttackDamage(PlayerStats currentStats, out bool isCritical)
-    {
-        int baseDamage = Mathf.Max(0, currentStats.Attack);
-        isCritical = UnityEngine.Random.Range(0f, 100f) < currentStats.CritChance;
-
-        if (!isCritical)
-            return baseDamage;
-
-        float critDamage = baseDamage * currentStats.CritDamage;
-        return Mathf.Max(1, Mathf.RoundToInt(critDamage));
+        ApplyDamageToEnemy(stats.Current.Attack);
     }
 
     public void ApplySkillDamage(int rawDamage)
     {
         if (!initialized || waitingForRespawn || !combatActive || enemy == null) return;
-        ApplyDamageToEnemy(rawDamage, false);
+        ApplyDamageToEnemy(rawDamage);
     }
 
-    private void ApplyDamageToEnemy(int rawDamage, bool isCritical = false)
+    // SkillManager에서 현재 플레이어 공격력을 읽어갈 수 있도록 공개
+    // 이름 중복을 피하기 위해 CurrentAttack으로 변경
+    public int CurrentAttack => stats != null ? stats.Current.Attack : 1;
+
+    // 회복 스킬 발동 시 최대 체력의 비율만큼 플레이어 체력 회복
+    public void HealPlayer(float healRatio)
+    {
+        if (!initialized || waitingForRespawn || stats == null) return;
+
+        int healAmount = Mathf.Max(1, Mathf.RoundToInt(stats.Current.MaxHp * healRatio));
+        playerHp = Mathf.Min(stats.Current.MaxHp, playerHp + healAmount);
+        Changed?.Invoke();
+    }
+
+    private void ApplyDamageToEnemy(int rawDamage)
     {
         if (enemy == null) return;
 
-        int dealtDamage = Mathf.Max(1, rawDamage - enemy.Defense);
-        enemyHp = Mathf.Max(0, enemyHp - dealtDamage);
-
+        enemyHp = Mathf.Max(0, enemyHp - Mathf.Max(1, rawDamage - enemy.Defense));
         PlayerAttacked?.Invoke();
-        EnemyDamaged?.Invoke(dealtDamage, isCritical);
         Changed?.Invoke();
 
         if (enemyHp > 0) return;

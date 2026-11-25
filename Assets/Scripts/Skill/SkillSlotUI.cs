@@ -1,71 +1,102 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using TMPro;
 
-public class SkillSlotUI : MonoBehaviour
+public class SkillSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [Header("UI References")]
-    [SerializeField] private Image iconImage;          // 스킬 아이콘 표시용
-    [SerializeField] private Image cooldownOverlay;     // 쿨타임용 Filled 이미지
-    [SerializeField] private TMP_Text cooldownText;     // 남은 시간 텍스트
+    [Header("기존 UI 요소")]
+    [SerializeField] private Image iconImage;
+    [SerializeField] private Image cooldownFillImage;
+    [SerializeField] private TextMeshProUGUI cooldownText;
+
+    [Header("잠금 UI 요소")]
+    [SerializeField] private GameObject lockIconObject;
 
     private SkillManager skillManager;
     private int slotIndex;
+    private bool isLocked;
+
+    private void Awake()
+    {
+        if (skillManager == null)
+            skillManager = FindFirstObjectByType<SkillManager>();
+    }
 
     public void Init(SkillManager manager, int index)
     {
         skillManager = manager;
         slotIndex = index;
 
-        RefreshIcon();
-    }
-
-    public void RefreshIcon()
-    {
-        if (skillManager == null || slotIndex >= skillManager.Slots.Length) return;
-
-        SkillData data = skillManager.Slots[slotIndex].data;
-        if (data != null && data.icon != null)
+        if (skillManager != null && slotIndex < skillManager.slots.Length)
         {
-            iconImage.sprite = data.icon;
-            iconImage.color = Color.white;
-        }
-        else
-        {
-            // 장착된 스킬이 없을 때 어두운 빈칸 표시
-            iconImage.sprite = null;
-            iconImage.color = new Color(0.15f, 0.15f, 0.15f, 0.8f);
+            var data = skillManager.slots[slotIndex].data;
+            if (data != null && iconImage != null)
+            {
+                iconImage.sprite = data.icon;
+            }
         }
     }
 
     private void Update()
     {
-        if (skillManager == null || slotIndex >= skillManager.Slots.Length) return;
+        if (skillManager == null || slotIndex >= skillManager.slots.Length) return;
 
-        var slot = skillManager.Slots[slotIndex];
-        if (slot.data == null)
+        var slot = skillManager.slots[slotIndex];
+        if (slot.data == null) return;
+
+        isLocked = !skillManager.IsUnlocked(slotIndex);
+
+        // 자물쇠 아이콘 표시/숨김
+        if (lockIconObject != null && lockIconObject.activeSelf != isLocked)
         {
-            if (cooldownOverlay != null) cooldownOverlay.fillAmount = 0f;
+            lockIconObject.SetActive(isLocked);
+        }
+
+        // 잠겨있을 때: 아이콘 어둡게 + 쿨타임 숨김
+        if (isLocked)
+        {
+            if (iconImage != null) iconImage.color = new Color(0.4f, 0.4f, 0.4f, 1f);
+            if (cooldownFillImage != null) cooldownFillImage.fillAmount = 0f;
             if (cooldownText != null) cooldownText.text = "";
             return;
         }
 
-        // 쿨타임 시각화
-        if (slot.currentCooldown > 0f && slot.data.cooldown > 0f)
+        // 해금된 상태: 원래 색상 복구 + 쿨타임 UI 갱신
+        if (iconImage != null) iconImage.color = Color.white;
+
+        if (slot.currentCooldown > 0f)
         {
-            float ratio = slot.currentCooldown / slot.data.cooldown;
-            if (cooldownOverlay != null) cooldownOverlay.fillAmount = ratio;
-            
-            // 1초 미만일 때는 "0.5s", 1초 이상일 때는 "3s" 형태로 직관적인 표시
-            if (cooldownText != null) 
-                cooldownText.text = slot.currentCooldown < 1f 
-                    ? slot.currentCooldown.ToString("F1") 
-                    : Mathf.CeilToInt(slot.currentCooldown).ToString();
+            if (cooldownFillImage != null)
+                cooldownFillImage.fillAmount = slot.currentCooldown / slot.data.cooldown;
+            if (cooldownText != null)
+                cooldownText.text = Mathf.CeilToInt(slot.currentCooldown).ToString();
         }
         else
         {
-            if (cooldownOverlay != null) cooldownOverlay.fillAmount = 0f;
-            if (cooldownText != null) cooldownText.text = ""; // 쿨타임 완료 시 숫자 가림
+            if (cooldownFillImage != null)
+                cooldownFillImage.fillAmount = 0f;
+            if (cooldownText != null)
+                cooldownText.text = "";
+        }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (!isLocked || skillManager == null) return;
+
+        var data = skillManager.slots[slotIndex].data;
+        if (data != null && SkillTooltipUI.Instance != null)
+        {
+            SkillTooltipUI.Instance.Show($"Lv.{data.unlockLevel}에 해금됩니다", transform.position);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (SkillTooltipUI.Instance != null)
+        {
+            SkillTooltipUI.Instance.Hide();
         }
     }
 }
