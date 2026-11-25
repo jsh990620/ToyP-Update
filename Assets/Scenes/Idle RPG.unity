@@ -141,7 +141,7 @@ PrefabInstance:
       objectReference: {fileID: 21300010, guid: 25ce1896a511f4940b0bf92c0caaa418, type: 3}
     - target: {fileID: 1436558757927024901, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2105586838470625624, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -205,7 +205,7 @@ PrefabInstance:
       objectReference: {fileID: 21300008, guid: 25ce1896a511f4940b0bf92c0caaa418, type: 3}
     - target: {fileID: 4571239006348720565, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4641764330667894177, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_Size.x
@@ -221,7 +221,7 @@ PrefabInstance:
       objectReference: {fileID: 21300004, guid: 6e949807836aa1c4fbbc7363f43be704, type: 3}
     - target: {fileID: 4641764330667894177, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4996107943354995271, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: gameManager
@@ -249,7 +249,7 @@ PrefabInstance:
       objectReference: {fileID: 21300006, guid: 25ce1896a511f4940b0bf92c0caaa418, type: 3}
     - target: {fileID: 5752645823512332649, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7447087267392312533, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_Size.x
@@ -265,7 +265,7 @@ PrefabInstance:
       objectReference: {fileID: 21300014, guid: ecfc784f691f07e498c3814483a8ef23, type: 3}
     - target: {fileID: 7447087267392312533, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8488538323378179623, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_Size.x
@@ -281,7 +281,7 @@ PrefabInstance:
       objectReference: {fileID: 21300008, guid: ecfc784f691f07e498c3814483a8ef23, type: 3}
     - target: {fileID: 8488538323378179623, guid: c39a605bf609cf84d9e021cbc65dd69f, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7152,11 +7152,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1320574842277183840, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 1320574842277183840, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 1320574842277183840, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -7174,6 +7174,14 @@ PrefabInstance:
       propertyPath: skillManager
       value: 
       objectReference: {fileID: 1855292428}
+    - target: {fileID: 5972221750610841551, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: 'slotUIs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2017556435}
+    - target: {fileID: 5972221750610841551, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: 'slotUIs.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1870200692}
     - target: {fileID: 8510851136494321247, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -7820,9 +7828,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6054059b62967d24a8694f42e9db650a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillManager
-  gameManager: {fileID: 945793739}
+  battleManager: {fileID: 0}
   playerTransform: {fileID: 292554500}
-  enemySpawnRoot: {fileID: 0}
+  playerAnimator: {fileID: 0}
   slots:
   - data: {fileID: 11400000, guid: 6f0d40b85ba8bae4d95c7491a21dd87e, type: 2}
     currentCooldown: 0
@@ -7831,6 +7839,17 @@ SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 1273275123299365660, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
   m_PrefabInstance: {fileID: 730261651}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1870200692 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5827387011216040431, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+  m_PrefabInstance: {fileID: 1734058603}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdff74dacaaf6884e8410e5472d920ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkillSlotUI
 --- !u!1 &1872285643
 GameObject:
   m_ObjectHideFlags: 0
@@ -8433,6 +8452,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TabButton
   normal: {fileID: 768478229}
   select: {fileID: 562274090}
+--- !u!114 &2017556435 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1621333993279105873, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+  m_PrefabInstance: {fileID: 1734058603}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdff74dacaaf6884e8410e5472d920ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkillSlotUI
 --- !u!212 &2045318199 stripped
 SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 4303941807272773396, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
