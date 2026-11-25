@@ -14,6 +14,10 @@ public class EnemyViewSpawner : MonoBehaviour
     [SerializeField, Min(0.01f)] private float moveSpeed = 2.5f;
     [SerializeField, Min(0.001f)] private float arriveDistance = 0.02f;
 
+    [Header("Damage Text")]
+    [SerializeField] private DamagePopupText damagePopupPrefab;
+    [SerializeField] private Vector3 damageTextOffset = new Vector3(0f, 0.8f, 0f);
+
     private GameObject currentEnemyObject;
     private MonsterAnimator currentAnimator;
     private bool approaching;
@@ -33,6 +37,7 @@ public class EnemyViewSpawner : MonoBehaviour
         battle.PlayerAttacked += OnPlayerAttacked;
         battle.EnemyAttacked += OnEnemyAttacked;
         battle.EnemyKilled += OnEnemyKilled;
+        battle.EnemyDamaged += OnEnemyDamaged;
 
         // GameManager.Awake에서 이미 생성된 첫 몬스터도 화면에 표시.
         if (battle.CurrentEnemy != null) OnEnemySpawned(battle.CurrentEnemy);
@@ -82,6 +87,21 @@ public class EnemyViewSpawner : MonoBehaviour
         approaching = true;
     }
 
+    private void OnEnemyDamaged(int damage, bool isCritical)
+    {
+        if (damagePopupPrefab == null) return;
+
+        Vector3 basePos = currentEnemyObject != null
+            ? currentEnemyObject.transform.position
+            : stopPoint.position;
+
+        float randomX = UnityEngine.Random.Range(-0.2f, 0.2f);
+        Vector3 spawnPos = basePos + damageTextOffset + new Vector3(randomX, 0f, 0f);
+
+        DamagePopupText popup = Instantiate(damagePopupPrefab, spawnPos, Quaternion.identity, transform);
+        popup.Setup(damage, isCritical);
+    }
+
     private void OnPlayerAttacked() => currentAnimator?.Hit();
     private void OnEnemyAttacked() => currentAnimator?.Attack();
     private void OnEnemyKilled(EnemySnapshot enemy)
@@ -97,5 +117,6 @@ public class EnemyViewSpawner : MonoBehaviour
         battle.PlayerAttacked -= OnPlayerAttacked;
         battle.EnemyAttacked -= OnEnemyAttacked;
         battle.EnemyKilled -= OnEnemyKilled;
+        battle.EnemyDamaged -= OnEnemyDamaged;
     }
 }

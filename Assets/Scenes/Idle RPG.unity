@@ -2121,6 +2121,8 @@ MonoBehaviour:
   stopPoint: {fileID: 245235687}
   moveSpeed: 2.5
   arriveDistance: 0.02
+  damagePopupPrefab: {fileID: 4362092327919055412, guid: c03b7f197bf55354db20461e593e610e, type: 3}
+  damageTextOffset: {x: 0, y: 0.8, z: 0}
 --- !u!4 &386679756
 Transform:
   m_ObjectHideFlags: 0
@@ -7174,6 +7176,22 @@ PrefabInstance:
       propertyPath: skillManager
       value: 
       objectReference: {fileID: 1855292428}
+    - target: {fileID: 7028475940873803888, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7028475940873803888, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7028475940873803888, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7028475940873803888, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8510851136494321247, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -7820,9 +7838,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6054059b62967d24a8694f42e9db650a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillManager
-  gameManager: {fileID: 945793739}
+  battleManager: {fileID: 0}
   playerTransform: {fileID: 292554500}
-  enemySpawnRoot: {fileID: 0}
+  playerAnimator: {fileID: 0}
   slots:
   - data: {fileID: 11400000, guid: 6f0d40b85ba8bae4d95c7491a21dd87e, type: 2}
     currentCooldown: 0

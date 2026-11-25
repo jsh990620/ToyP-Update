@@ -37,6 +37,7 @@ public class BattleManager : MonoBehaviour
     public event Action EnemyAttacked;
     public event Action<EnemySnapshot> EnemyKilled;
     public event Action<EnemySnapshot> EnemySpawned;
+    public event Action<int, bool> EnemyDamaged;
 
     public void Initialize(PlayerStatsService stats, StageManager stages,
         CurrencyManager currency, UpgradeManager upgrades)
@@ -84,7 +85,9 @@ public class BattleManager : MonoBehaviour
     private void PlayerAttack()
     {
         if (enemy == null) return;
-        ApplyDamageToEnemy(stats.Current.Attack);
+        PlayerStats currentStats = stats.Current;
+        int finalDamage = CalculateBasicAttackDamage(currentStats, out bool isCritical);
+        ApplyDamageToEnemy(finalDamage, isCritical);
     }
 
     public void ApplySkillDamage(int rawDamage)
@@ -107,12 +110,15 @@ public class BattleManager : MonoBehaviour
         Changed?.Invoke();
     }
 
-    private void ApplyDamageToEnemy(int rawDamage)
+    private void ApplyDamageToEnemy(int rawDamage, bool isCritical = false)
     {
         if (enemy == null) return;
 
+        int dealtDamage = Mathf.Max(1, rawDamage - enemy.Defense);
         enemyHp = Mathf.Max(0, enemyHp - Mathf.Max(1, rawDamage - enemy.Defense));
+
         PlayerAttacked?.Invoke();
+        EnemyDamaged?.Invoke(dealtDamage, isCritical);
         Changed?.Invoke();
 
         if (enemyHp > 0) return;
@@ -134,6 +140,18 @@ public class BattleManager : MonoBehaviour
         }
 
         StartCoroutine(RespawnAfterDelay(false, delay));
+    }
+
+    private int CalculateBasicAttackDamage(PlayerStats currentStats, out bool isCritical)
+    {
+        int baseDamage = Mathf.Max(0, currentStats.Attack);
+        isCritical = UnityEngine.Random.Range(0f, 100f) < currentStats.CritChance;
+
+        if (!isCritical)
+            return baseDamage;
+
+        float critDamage = baseDamage * currentStats.CritDamage;
+        return Mathf.Max(1, Mathf.RoundToInt(critDamage));
     }
 
     private void EnemyAttack()
