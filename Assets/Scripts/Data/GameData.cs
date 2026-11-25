@@ -22,7 +22,9 @@ public class GameData
 
     public int attackUpgradeLevel;
     public int hpUpgradeLevel;
-    public int attackSpeedUpgradeLevel; // 기존 save.json에 없으면 0으로 시작
+    public int attackSpeedUpgradeLevel;
+    public int critChanceUpgradeLevel;
+    public int critDamageUpgradeLevel; // 기존 save.json에 없으면 0으로 시작
 
     public int currentStage = 1;
     public int stageKillCount;

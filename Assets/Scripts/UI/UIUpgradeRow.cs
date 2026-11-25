@@ -6,12 +6,12 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class UIUpgradeRow : MonoBehaviour
 {
-    public enum UpgradeType { Attack, Hp, AttackSpeed }
+    public enum UpgradeType { Attack, Hp, AttackSpeed, CritChance, CritDamage }
 
     [Header("어떤 능력치를 강화할지")]
     [SerializeField] private UpgradeType upgradeType;
 
-    [Header("AttackRow / HealthRow / SpeedRow의 자식 UI")]
+    [Header("AttackRow / HealthRow / SpeedRow / CritChanceRow / CritDamageRow의 자식 UI")]
     [SerializeField] private TMP_Text statValue;
     [SerializeField] private TMP_Text costText;
     [SerializeField] private Button upgradeButton;
@@ -71,10 +71,38 @@ public class UIUpgradeRow : MonoBehaviour
                 cost = game.Upgrades.GetHpUpgradeCost();
                 break;
 
-            default: // AttackSpeed: 1.00 배율 -> 1.05 배율
+            case UpgradeType.AttackSpeed: // AttackSpeed: 1.00 배율 -> 1.05 배율
                 statValue.text = $"{stats.AttackSpeed:F2} → {stats.AttackSpeed + PlayerStatsService.AttackSpeedGainPerUpgrade:F2}";
                 cost = game.Upgrades.GetAttackSpeedUpgradeCost();
                 break;
+
+            case UpgradeType.CritChance:
+                float currentChance = stats.CritChance;
+                if (currentChance >= PlayerStatsService.MaxCritChance)
+                {
+                    statValue.text = $"{PlayerStatsService.MaxCritChance:F1}% (MAX)";
+                    costText.text = "MAX";
+                    upgradeButton.interactable = false;
+                    return;
+                }
+
+                float nextChance = Mathf.Min(
+                    PlayerStatsService.MaxCritChance,
+                    currentChance + PlayerStatsService.CritChanceGainPerUpgrade
+                );
+                statValue.text = $"{currentChance:F1}% → {nextChance:F1}%";
+                cost = game.Upgrades.GetCritChanceUpgradeCost();
+                break;
+
+            case UpgradeType.CritDamage: // 배율을 %로 표기하는 경우 예시 (예: 1.5f -> 150%)
+                float currentDamagePct = stats.CritDamage * 100f;
+                float nextDamagePct = (stats.CritDamage + PlayerStatsService.CritDamageGainPerUpgrade) * 100f;
+                statValue.text = $"{currentDamagePct:F0}% → {nextDamagePct:F0}%";
+                cost = game.Upgrades.GetCritDamageUpgradeCost();
+                break;
+
+            default:
+                return;
         }
 
         costText.text = $"{cost:N0} G";
@@ -94,8 +122,22 @@ public class UIUpgradeRow : MonoBehaviour
             case UpgradeType.Hp:
                 success = game.Upgrades.TryUpgradeHp();
                 break;
-            default:
+            case UpgradeType.AttackSpeed:
                 success = game.Upgrades.TryUpgradeAttackSpeed();
+                break;
+            case UpgradeType.CritChance:
+                if (game.Stats.Current.CritChance >= PlayerStatsService.MaxCritChance)
+                {
+                    Refresh();
+                    return;
+                }
+                success = game.Upgrades.TryUpgradeCritChance();
+                break;
+            case UpgradeType.CritDamage:
+                success = game.Upgrades.TryUpgradeCritDamage();
+                break;
+            default:
+                success = false;
                 break;
         }
 

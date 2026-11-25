@@ -11,6 +11,8 @@ public class UpgradeManager
     public int AttackUpgradeLevel => data.attackUpgradeLevel;
     public int HpUpgradeLevel => data.hpUpgradeLevel;
     public int AttackSpeedUpgradeLevel => data.attackSpeedUpgradeLevel;
+    public int CritChanceUpgradeLevel => data.critChanceUpgradeLevel;
+    public int CritDamageUpgradeLevel => data.critDamageUpgradeLevel;
 
     public UpgradeManager(GameData data, CurrencyManager currency)
     {
@@ -22,6 +24,8 @@ public class UpgradeManager
     public long GetHpUpgradeCost() => 30L + data.hpUpgradeLevel * 20L;
     // 새 능력치의 테스트용 비용 공식: 50G부터 30G씩 증가.
     public long GetAttackSpeedUpgradeCost() => 50L + data.attackSpeedUpgradeLevel * 30L;
+    public long GetCritChanceUpgradeCost() => 50L + data.critChanceUpgradeLevel * 30L;
+    public long GetCritDamageUpgradeCost() => 50L + data.critDamageUpgradeLevel * 30L;
     public long GetExpRequired() => 30L * data.level;
 
     public bool TryUpgradeAttack()
@@ -44,6 +48,26 @@ public class UpgradeManager
     {
         if (!currency.TrySpendGold(GetAttackSpeedUpgradeCost())) return false;
         data.attackSpeedUpgradeLevel++;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryUpgradeCritChance()
+    {
+        float currentChance = PlayerStatsService.BaseCritChance
+            + Math.Max(0, data.critChanceUpgradeLevel) * PlayerStatsService.CritChanceGainPerUpgrade;
+
+        if (currentChance >= PlayerStatsService.MaxCritChance) return false;
+        if (!currency.TrySpendGold(GetCritChanceUpgradeCost())) return false;
+        data.critChanceUpgradeLevel++;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryUpgradeCritDamage()
+    {
+        if (!currency.TrySpendGold(GetCritDamageUpgradeCost())) return false;
+        data.critDamageUpgradeLevel++;
         Changed?.Invoke();
         return true;
     }

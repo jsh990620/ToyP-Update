@@ -21,6 +21,8 @@ public class UILevelUpPanel : MonoBehaviour
     [SerializeField] private UIUpgradeRow attackRow;
     [SerializeField] private UIUpgradeRow healthRow;
     [SerializeField] private UIUpgradeRow speedRow;
+    [SerializeField] private UIUpgradeRow critChanceRow;
+    [SerializeField] private UIUpgradeRow critDamageRow;
 
     private bool initialized;
 
@@ -28,7 +30,8 @@ public class UILevelUpPanel : MonoBehaviour
     {
         if (gameManager == null || goldText == null || levelValue == null ||
             expSlider == null || expText == null || attackRow == null ||
-            healthRow == null || speedRow == null)
+            healthRow == null || speedRow == null || critChanceRow == null ||
+            critDamageRow == null)
         {
             Debug.LogError("UILevelUpPanel: GameManager 또는 UI 슬롯 연결이 누락되었습니다.", this);
             enabled = false;
@@ -55,6 +58,8 @@ public class UILevelUpPanel : MonoBehaviour
         attackRow.Initialize(gameManager);
         healthRow.Initialize(gameManager);
         speedRow.Initialize(gameManager);
+        critChanceRow.Initialize(gameManager);
+        critDamageRow.Initialize(gameManager);
 
         gameManager.Currency.Changed += Refresh;
         gameManager.Upgrades.Changed += Refresh;
@@ -80,6 +85,8 @@ public class UILevelUpPanel : MonoBehaviour
         attackRow.Refresh();
         healthRow.Refresh();
         speedRow.Refresh();
+        critChanceRow.Refresh();
+        critDamageRow.Refresh();
     }
 
     private void OnDisable()
