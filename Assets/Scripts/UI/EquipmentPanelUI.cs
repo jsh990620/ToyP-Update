@@ -16,6 +16,7 @@ public class EquipmentPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text lampText, itemNameText, itemStatsText;
     [SerializeField] private Button drawButton, equipButton, sellButton;
     [SerializeField] private bool autoEquipOnDraw;
+    [SerializeField] private EquipmentDrawPopup drawPopup;
 
     private static readonly EquipmentSlot[] Slots = {
         EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Helmet,
@@ -149,18 +150,61 @@ public class EquipmentPanelUI : MonoBehaviour
 
     private void Draw()
     {
+        // 팝업을 보는 동안 연속 입력으로 램프가 또 소모되는 걸 막는다.
+        if (drawPopup && drawPopup.gameObject.activeInHierarchy)
+            return;
+
         if (!game.Equipment.TryDraw(out var item))
         {
             itemStatsText.text = "뽑기 실패 · 램프, 보유 공간, 카탈로그 등급을 확인하세요.";
             return;
         }
-        if (autoEquipOnDraw) game.Equipment.TryEquip(item.instanceId);
+
+        if (autoEquipOnDraw)
+            game.Equipment.TryEquip(item.instanceId);
+
         selectedBagItem = item;
         inventoryTabs.SelectTab(0);
+        Refresh();
+
         Canvas.ForceUpdateCanvases();
         inventoryScroll.StopMovement();
         inventoryScroll.verticalNormalizedPosition = 1f;
         game.SaveNow();
+
+        var def = game.Equipment.GetDefinition(item);
+        if (!drawPopup || def == null || autoEquipOnDraw)
+            return;
+
+        Color gradeColor = new Color32(205, 205, 205, 255);
+        string gradeName = "커먼";
+
+        if (def.rarity == EquipmentRarity.Rare)
+        {
+            gradeName = "레어";
+            gradeColor = new Color32(201, 146, 255, 255);
+        }
+        else if (def.rarity == EquipmentRarity.Epic)
+        {
+            gradeName = "에픽";
+            gradeColor = new Color32(255, 208, 72, 255);
+        }
+
+        int slotIndex = System.Array.IndexOf(Slots, def.slot);
+        string slotName = slotIndex >= 0 ? Names[slotIndex] : def.slot.ToString();
+
+        drawPopup.Show(
+            def.icon,
+            $"{gradeName} · {slotName}",
+            def.displayName,
+            itemStatsText.text,
+            gradeColor,
+            def.rarity,
+            () =>
+            {
+                if (game.Equipment.TryEquip(item.instanceId))
+                    game.SaveNow();
+            });
     }
 
     private void Equip()
