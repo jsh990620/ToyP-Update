@@ -36,11 +36,6 @@ public class EquipmentManager
     // 획득한 장비는 즉시 인벤토리에 저장한다. UI 선택 여부와 무관하게 보유된다.
     public bool TryDraw(out EquipmentInstance item)
     {
-        return TryDraw(out item, false);
-    }
-
-    public bool TryDraw(out EquipmentInstance item, bool equipImmediately)
-    {
         item = null;
         if (data.inventory.Count >= InventoryCapacity) return false;
 
@@ -59,8 +54,18 @@ public class EquipmentManager
         };
 
         data.inventory.Add(item);
-        if (equipImmediately) EquipInSlot(item, definition.slot);
         Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryDraw(out EquipmentInstance item, bool autoEquipOnDraw)
+    {
+        if (!TryDraw(out item))
+            return false;
+
+        if (autoEquipOnDraw)
+            TryEquip(item.instanceId);
+
         return true;
     }
 
@@ -71,36 +76,61 @@ public class EquipmentManager
         EquipmentDefinition targetDefinition = GetDefinition(target);
         if (targetDefinition == null) return false;
 
-        EquipInSlot(target, targetDefinition.slot);
-        Changed?.Invoke();
-        return true;
-    }
-
-    private void EquipInSlot(EquipmentInstance target, EquipmentSlot slot)
-    {
         foreach (EquipmentInstance item in data.inventory)
         {
             EquipmentDefinition definition = GetDefinition(item);
-            if (definition != null && definition.slot == slot)
+            if (definition != null && definition.slot == targetDefinition.slot)
                 item.isEquipped = false;
         }
 
         target.isEquipped = true;
+        Changed?.Invoke();
+        return true;
     }
+
+    public bool ToggleLock(string instanceId)
+    {
+        var item = data.inventory.Find(x => x.instanceId == instanceId);
+        if (item == null) return false;
+        item.isLocked = !item.isLocked;
+        Changed?.Invoke();
+        return true;
+    }
+
+    private long SalePrice(EquipmentInstance item)
+    {
+        if (item == null || item.isEquipped || item.isLocked) return 0;
+        var definition = GetDefinition(item);
+        if (definition == null) return 0;
+        switch (definition.rarity)
+        {
+            case EquipmentRarity.Epic: return 100;
+            case EquipmentRarity.Rare: return 40;
+            default: return 10;
+        }
+    }
+
+    public bool CanSell(EquipmentInstance item) => SalePrice(item) > 0;
 
     public bool TrySell(string instanceId)
     {
-        EquipmentInstance item = data.inventory.Find(x => x.instanceId == instanceId);
-        if (item == null || item.isEquipped) return false;
-
-        EquipmentDefinition definition = GetDefinition(item);
-        if (definition == null) return false;
-
-        long price = definition.rarity == EquipmentRarity.Epic ? 100L
-            : definition.rarity == EquipmentRarity.Rare ? 40L : 10L;
-
+        var item = data.inventory.Find(x => x.instanceId == instanceId);
+        long price = SalePrice(item);
+        if (price == 0 || currency.Gold > long.MaxValue - price) return false;
         data.inventory.Remove(item);
         currency.AddGold(price);
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TrySellAllUnlocked()
+    {
+        long total = 0;
+        foreach (var item in data.inventory) total += SalePrice(item);
+        if (total == 0 || currency.Gold > long.MaxValue - total) return false;
+
+        data.inventory.RemoveAll(CanSell);
+        currency.AddGold(total);
         Changed?.Invoke();
         return true;
     }
