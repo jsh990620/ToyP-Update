@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
   m_Name: Equipment_Dagger_red
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
-  id: 
-  displayName: 
-  icon: {fileID: 0}
+  id: Dagger_red
+  displayName: "\uBD89\uC740 \uB2E8\uAC80"
+  icon: {fileID: 21300000, guid: 01c22b6d497e0484db647e3d384dfe67, type: 3}
   visual: {fileID: 11400000, guid: 0b284c09af4735148a5154f4cad7b207, type: 2}
   slot: 0
   rarity: 0

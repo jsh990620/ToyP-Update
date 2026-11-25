@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   id: HornHelmet_red
   displayName: "\uBE68\uAC04 \uBFD4\uD22C\uAD6C"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3b1cdd4130bbd4ca5ac423339a8f6ec1, type: 3}
   visual: {fileID: 11400000, guid: d90be6916799b4e4d9349d2cc190f8db, type: 2}
   slot: 3
   rarity: 0

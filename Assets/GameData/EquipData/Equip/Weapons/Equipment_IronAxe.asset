@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   id: IronAxe
   displayName: "\uCCA0 \uB3C4\uB07C"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f17058e2bd3c44745bd37eb71c41adf1, type: 3}
   visual: {fileID: 11400000, guid: e43ecef7fb2f02346bb346b54592fdb2, type: 2}
   slot: 0
   rarity: 0
