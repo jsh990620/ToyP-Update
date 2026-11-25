@@ -93,7 +93,13 @@ public class SkillManager : MonoBehaviour
 
         if (skill.vfxPrefab != null && playerTransform != null)
         {
-            Instantiate(skill.vfxPrefab, playerTransform.position, Quaternion.identity);
+            Vector3 spawnPos = playerTransform.position + skill.vfxOffset;
+            GameObject vfx = Instantiate(skill.vfxPrefab, spawnPos, Quaternion.identity);
+
+            if (skill.duration > 0f)
+            {
+                Destroy(vfx, skill.duration);
+            }
         }
 
         if (!string.IsNullOrEmpty(skill.animTriggerName) && playerAnimator != null)
