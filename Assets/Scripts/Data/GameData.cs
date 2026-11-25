@@ -9,6 +9,7 @@ public class EquipmentInstance
     public int bonusAttack;
     public int bonusHp;
     public bool isEquipped;
+    public bool isLocked;
 }
 
 // JSON으로 저장되는 런타임 데이터. ScriptableObject를 여기에 저장하지 않는다.
@@ -23,8 +24,8 @@ public class GameData
     public int attackUpgradeLevel;
     public int hpUpgradeLevel;
     public int attackSpeedUpgradeLevel;
-    public int critChanceUpgradeLevel;
-    public int critDamageUpgradeLevel; // 기존 save.json에 없으면 0으로 시작
+    public int critChanceUpgradeLevel; 
+    public int critDamageUpgradeLevel; 
 
     public int currentStage = 1;
     public int stageKillCount;

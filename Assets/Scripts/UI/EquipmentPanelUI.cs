@@ -15,6 +15,8 @@ public class EquipmentPanelUI : MonoBehaviour
     [SerializeField] private Sprite commonFrame, rareFrame, epicFrame;
     [SerializeField] private TMP_Text lampText, itemNameText, itemStatsText;
     [SerializeField] private Button drawButton, equipButton, sellButton;
+    [SerializeField] private Button lockButton;
+    [SerializeField] private TMP_Text lockButtonText;
     [SerializeField] private bool autoEquipOnDraw;
 
     [SerializeField] private EquipmentDrawPopup drawPopup;
@@ -36,6 +38,8 @@ public class EquipmentPanelUI : MonoBehaviour
     private readonly List<EquipmentSlotUI> cells = new List<EquipmentSlotUI>();
     private EquipmentInstance selectedBagItem;
     private int wornIndex;
+    [SerializeField] private SellUnequippedButton bulkSell;
+    private bool editingLocks;
     private bool bound;
 
     private void OnEnable() => StartCoroutine(Connect());
@@ -49,6 +53,7 @@ public class EquipmentPanelUI : MonoBehaviour
             Debug.LogError("EquipmentPanelUI: Game, 탭, ScrollRect와 Content, 프리팹, 착용 6칸, 버튼과 텍스트를 연결하세요.", this);
             yield break;
         }
+        if (!bulkSell) bulkSell = GetComponentInChildren<SellUnequippedButton>(true);
         CloseSlotPicker();
         while (game.Equipment == null || game.Currency == null) yield return null;
         bound = true;
@@ -58,12 +63,15 @@ public class EquipmentPanelUI : MonoBehaviour
         drawButton.onClick.AddListener(Draw);
         equipButton.onClick.AddListener(Equip);
         sellButton.onClick.AddListener(Sell);
+        if (lockButton) lockButton.onClick.AddListener(ToggleLockMode);
         Refresh();
     }
 
     private void OnDisable()
     {
         CloseSlotPicker();
+        editingLocks = false;
+        if (bulkSell) bulkSell.SetEditingLocks(false);
         StopAllCoroutines();
         if (!bound) return;
         bound = false;
@@ -73,12 +81,13 @@ public class EquipmentPanelUI : MonoBehaviour
         drawButton.onClick.RemoveListener(Draw);
         equipButton.onClick.RemoveListener(Equip);
         sellButton.onClick.RemoveListener(Sell);
+        if (lockButton) lockButton.onClick.RemoveListener(ToggleLockMode);
     }
 
     private void RefreshCurrency()
     {
         lampText.text = $"램프 {game.Currency.Lamps:N0}개";
-        drawButton.interactable = game.Currency.Lamps > 0 &&
+        drawButton.interactable = !editingLocks && game.Currency.Lamps > 0 &&
             game.Equipment.Inventory.Count < EquipmentManager.InventoryCapacity;
     }
 
@@ -130,18 +139,20 @@ public class EquipmentPanelUI : MonoBehaviour
         if (def != null && def.rarity == EquipmentRarity.Rare) frame = rareFrame;
         if (def != null && def.rarity == EquipmentRarity.Epic) frame = epicFrame;
         int slotIndex = index;
-
-        // 보유 장비와 SlotPicker는 아이템 데이터에서 부위를 가져온다.
-        if (slotIndex < 0 && def != null)
-            slotIndex = System.Array.IndexOf(Slots, def.slot);
-
+        if (slotIndex < 0 && def != null) slotIndex = System.Array.IndexOf(Slots, def.slot);
         string slotName = slotIndex >= 0 ? Names[slotIndex] : "";
-
         cell.Bind(item, def, frame, index, slotName, selected, click ?? SelectCell);
     }
 
     private void SelectCell(EquipmentSlotUI cell)
     {
+        if (editingLocks)
+        {
+            var target = cell.Item;
+            if (target != null && game.Equipment.ToggleLock(target.instanceId))
+                game.SaveNow();
+            return;
+        }
         if (cell.EquippedIndex < 0)
         {
             selectedBagItem = cell.Item;
@@ -201,7 +212,7 @@ public class EquipmentPanelUI : MonoBehaviour
             pickerCells[i].gameObject.SetActive(false);
         string title = Names[wornIndex] + " 교체";
         if (pickerTitle)
-            pickerTitle.text = count == 0 && !pickerEmptyText ? title + "\n보유 장비 없음" : title;
+            pickerTitle.text = count == 0 && !pickerEmptyText ? title + " · 보유 장비 없음" : title;
         if (pickerEmptyText)
         {
             pickerEmptyText.text = "보유 중인 " + Names[wornIndex] + " 장비가 없습니다.";
@@ -231,7 +242,16 @@ public class EquipmentPanelUI : MonoBehaviour
         var item = Selected;
         var def = game.Equipment.GetDefinition(item);
         bool canChange = def != null && !item.isEquipped;
-        equipButton.interactable = sellButton.interactable = canChange;
+        equipButton.interactable = !editingLocks && canChange;
+        sellButton.interactable = !editingLocks && game.Equipment.CanSell(item);
+        if (lockButton) lockButton.interactable = editingLocks || game.Equipment.Inventory.Count > 0;
+        if (lockButtonText) lockButtonText.text = editingLocks ? "완료" : "잠금";
+        if (editingLocks)
+        {
+            itemNameText.text = "장비 잠금 편집";
+            itemStatsText.text = "슬롯을 눌러 잠금 또는 해제하세요.";
+            return;
+        }
         if (def == null)
         {
             itemNameText.text = item != null ? "장비 데이터 없음" :
@@ -241,7 +261,7 @@ public class EquipmentPanelUI : MonoBehaviour
         }
         string rarity = def.rarity == EquipmentRarity.Common ? "커먼" :
             def.rarity == EquipmentRarity.Rare ? "레어" : "에픽";
-        itemNameText.text = $"[{rarity}] {def.displayName}" + (item.isEquipped ? " · 착용 중" : "");
+        itemNameText.text = $"[{rarity}] {def.displayName}" + (item.isEquipped ? " · 착용 중" : "") + (item.isLocked ? " · 잠금" : "");
         itemStatsText.text = $"공격 +{item.bonusAttack}   체력 +{item.bonusHp}";
         if (!item.isEquipped)
         {
@@ -295,6 +315,14 @@ public class EquipmentPanelUI : MonoBehaviour
         var item = Selected;
         if (item != null && !item.isEquipped && game.Equipment.TryEquip(item.instanceId))
             game.SaveNow();
+    }
+
+    private void ToggleLockMode()
+    {
+        editingLocks = !editingLocks;
+        CloseSlotPicker();
+        if (bulkSell) bulkSell.SetEditingLocks(editingLocks);
+        Refresh();
     }
 
     private void Sell()

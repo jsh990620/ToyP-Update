@@ -16,6 +16,7 @@ public class EquipmentSlotUI : MonoBehaviour
     public EquipmentInstance Item { get; private set; }
     public int EquippedIndex { get; private set; }
     private Action<EquipmentSlotUI> clicked;
+    [SerializeField] private GameObject lockMark;
     private Button button;
 
     private T Child<T>(string childName) where T : Component
@@ -26,6 +27,7 @@ public class EquipmentSlotUI : MonoBehaviour
 
     private void ResolveFields()
     {
+        if (!lockMark) lockMark = transform.Find("LockMark")?.gameObject;
         if (!icon) icon = Child<Image>("Icon");
         if (!gradeFrame) gradeFrame = Child<Image>("GradeFrame");
         if (!equippedMark) equippedMark = transform.Find("EquippedMark")?.gameObject;
@@ -45,6 +47,7 @@ public class EquipmentSlotUI : MonoBehaviour
             button = GetComponent<Button>();
             button.onClick.AddListener(Click);
         }
+        if (lockMark) lockMark.SetActive(item != null && item.isLocked);
         Item = item;
         EquippedIndex = equippedIndex;
         clicked = onClick;
