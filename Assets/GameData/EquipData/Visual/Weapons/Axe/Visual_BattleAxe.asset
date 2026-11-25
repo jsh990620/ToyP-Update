@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 576d68aed660e1243a9847158508416a, type: 3}
-  m_Name: Visual_SliverArmor
+  m_Name: Visual_BattleAxe
   m_EditorClassIdentifier: Assembly-CSharp::SPUMEquipmentVisual
-  weaponSprite: {fileID: 0}
+  weaponSprite: {fileID: 21300000, guid: 89a79317a445e4ed8a8e70115f8a1cc0, type: 3}
   shieldSprite: {fileID: 0}
   capeSprite: {fileID: 0}
   helmetSprite: {fileID: 0}
-  bodySprite: {fileID: -8707472796148539467, guid: 7c5a293137726445abd2b50a8922119b, type: 3}
+  bodySprite: {fileID: 0}
   leftArmSprite: {fileID: 0}
   rightArmSprite: {fileID: 0}

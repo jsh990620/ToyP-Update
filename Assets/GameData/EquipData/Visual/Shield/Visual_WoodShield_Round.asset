@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 576d68aed660e1243a9847158508416a, type: 3}
-  m_Name: Visual_SliverSword
+  m_Name: Visual_WoodShield_Round
   m_EditorClassIdentifier: Assembly-CSharp::SPUMEquipmentVisual
-  weaponSprite: {fileID: 21300000, guid: 27428f826bad840f9bdbc88d5dcbfa6c, type: 3}
-  shieldSprite: {fileID: 0}
+  weaponSprite: {fileID: 0}
+  shieldSprite: {fileID: 21300000, guid: 3710a9b513cfe4549bbf0390faef38e0, type: 3}
   capeSprite: {fileID: 0}
   helmetSprite: {fileID: 0}
   bodySprite: {fileID: 0}

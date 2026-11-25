@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
-  m_Name: Equipment_SliverSword
+  m_Name: Equipment_IronSword_red
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
-  id: Sliver_Sword
-  displayName: "\uC740 \uAC80"
-  icon: {fileID: 21300000, guid: 27428f826bad840f9bdbc88d5dcbfa6c, type: 3}
-  visual: {fileID: 11400000, guid: 88eaff7ce1b59b4439c7c9f1fdd2dba5, type: 2}
+  id: Iron_Sword_red
+  displayName: "\uBD89\uC740 \uCCA0\uAC80"
+  icon: {fileID: 21300000, guid: fcd3983f703124c5f9580c4d3b5a5823, type: 3}
+  visual: {fileID: 11400000, guid: c458061840700a94094f14d1df13804a, type: 2}
   slot: 0
-  rarity: 1
-  minAttack: 8
-  maxAttack: 11
+  rarity: 0
+  minAttack: 10
+  maxAttack: 15
   minHp: 0
   maxHp: 0
