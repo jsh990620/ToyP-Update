@@ -696,8 +696,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uCE58\uBA85\uD0C0 \uB370\uBBF8\uC9C0\n"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0f94245257e7a1344927e7206d1e7e56, type: 2}
-  m_sharedMaterial: {fileID: -2104265961381956082, guid: 0f94245257e7a1344927e7206d1e7e56, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+  m_sharedMaterial: {fileID: -3553142925260529250, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2216,8 +2216,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uCE58\uBA85\uD0C0 \uD655\uB960\n"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0f94245257e7a1344927e7206d1e7e56, type: 2}
-  m_sharedMaterial: {fileID: -2104265961381956082, guid: 0f94245257e7a1344927e7206d1e7e56, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+  m_sharedMaterial: {fileID: -3553142925260529250, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4830,7 +4830,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0490993cccd8a845ae5f7b0d8e917dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIUpgradeRow
-  upgradeType: 2
+  upgradeType: 3
   statValue: {fileID: 4551159862419549770}
   costText: {fileID: 1541807684146480282}
   upgradeButton: {fileID: 5308519243203199673}
@@ -5132,7 +5132,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0490993cccd8a845ae5f7b0d8e917dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIUpgradeRow
-  upgradeType: 2
+  upgradeType: 4
   statValue: {fileID: 2885456105574230024}
   costText: {fileID: 1759997937015098793}
   upgradeButton: {fileID: 765750032421147548}
