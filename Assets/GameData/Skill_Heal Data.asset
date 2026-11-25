@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skill_Heal Data
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillId: heal_01
-  skillName: "\uD68C\uBCF5"
+  skillName: Heal
   icon: {fileID: -7988450762655460869, guid: 61f2996ee7430a74bb032247882f65c2, type: 3}
   unlockLevel: 5
   skillType: 1

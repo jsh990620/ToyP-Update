@@ -26,5 +26,6 @@ public class SkillData : ScriptableObject
 
     [Header("연출")]
     public GameObject vfxPrefab;
+    public Vector3 vfxOffset; // 플레이어 기준 이펙트 생성 위치 보정
     public string animTriggerName;
 }
