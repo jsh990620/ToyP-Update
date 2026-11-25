@@ -22,6 +22,11 @@ public class BattleManager : MonoBehaviour
     private bool waitingForRespawn;
     private bool combatActive;
 
+    // - 테스트 코드 - 
+    public UpgradeManager Upgrades => upgrades;
+    public CurrencyManager Currency => currency;
+    //
+
     public bool IsCombatActive => combatActive;
     public int PlayerHp => playerHp;
     public int EnemyHp => enemyHp;
@@ -86,6 +91,20 @@ public class BattleManager : MonoBehaviour
     {
         if (!initialized || waitingForRespawn || !combatActive || enemy == null) return;
         ApplyDamageToEnemy(rawDamage);
+    }
+
+    // SkillManager에서 현재 플레이어 공격력을 읽어갈 수 있도록 공개
+    // 이름 중복을 피하기 위해 CurrentAttack으로 변경
+    public int CurrentAttack => stats != null ? stats.Current.Attack : 1;
+
+    // 회복 스킬 발동 시 최대 체력의 비율만큼 플레이어 체력 회복
+    public void HealPlayer(float healRatio)
+    {
+        if (!initialized || waitingForRespawn || stats == null) return;
+
+        int healAmount = Mathf.Max(1, Mathf.RoundToInt(stats.Current.MaxHp * healRatio));
+        playerHp = Mathf.Min(stats.Current.MaxHp, playerHp + healAmount);
+        Changed?.Invoke();
     }
 
     private void ApplyDamageToEnemy(int rawDamage)

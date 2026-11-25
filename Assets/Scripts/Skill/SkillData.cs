@@ -2,12 +2,11 @@ using UnityEngine;
 
 public enum SkillType
 {
-    SingleAttack,   // 단일 대상 공격
-    AreaAttack,     // 광역 공격
-    Buff            // 버프
+    SingleAttack,
+    Heal // 회복 스킬 추가
 }
 
-[CreateAssetMenu(fileName = "NewSkill", menuName = "IdleRPG/Skill Data")]
+[CreateAssetMenu(fileName = "NewSkillData", menuName = "GameData/SkillData")]
 public class SkillData : ScriptableObject
 {
     [Header("기본 정보")]
@@ -15,13 +14,17 @@ public class SkillData : ScriptableObject
     public string skillName;
     public Sprite icon;
 
+    [Header("해금 조건")]
+    [Min(1)] public int unlockLevel = 10; // 검기: 10, 회복: 5 설정
+
     [Header("수치 설정")]
-    public SkillType skillType = SkillType.SingleAttack;
-    public float cooldown = 5f;           // 재사용 대기시간 (초)
-    public float damageMultiplier = 2.5f; // 기본 공격력 배율 (예: 2.5 = 250%)
-    public float duration = 0f;           // 버프 지속시간
+    public SkillType skillType;
+    public float cooldown = 10f;
+    public float damageMultiplier = 1.7f; // 공격 스킬 배율
+    [Range(0f, 1f)] public float healRatio = 0.3f; // 회복 스킬 비율 (예: 최대 체력의 30%)
+    public float duration = 0f;
 
     [Header("연출")]
-    public GameObject vfxPrefab;          // 검기 이펙트 프리팹
-    public string animTriggerName = "Attack"; // SPUM 공격 애니메이션 트리거명
+    public GameObject vfxPrefab;
+    public string animTriggerName;
 }

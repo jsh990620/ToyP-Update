@@ -1,78 +1,170 @@
-using System;
 using UnityEngine;
 
 public class SkillManager : MonoBehaviour
 {
-    [Serializable]
+    [System.Serializable]
     public class SkillSlot
     {
         public SkillData data;
-        [HideInInspector] public float currentCooldown;
-        public bool IsReady => data != null && currentCooldown <= 0f;
+        public float currentCooldown;
     }
 
-    [Header("References")]
-    [SerializeField] private GameManager gameManager;
+    [Header("필수 연결 참조")]
+    [SerializeField] private BattleManager battleManager;
     [SerializeField] private Transform playerTransform;
-    [SerializeField] private Transform enemySpawnRoot;
+    [SerializeField] private Animator playerAnimator;
 
-    [Header("스킬 슬롯 설정")]
-    [SerializeField] private SkillSlot[] slots = new SkillSlot[4];
+    [Header("스킬 슬롯")]
+    public SkillSlot[] slots;
 
-    public SkillSlot[] Slots => slots;
+    private const string CooldownSavePrefix = "SkillCooldown_";
 
     private void Awake()
     {
-        if (gameManager == null)
-            gameManager = FindFirstObjectByType<GameManager>();
+        if (battleManager == null)
+            battleManager = FindFirstObjectByType<BattleManager>();
+    }
+
+    private void Start()
+    {
+        LoadCooldowns();
+    }
+
+    public int GetPlayerLevel()
+    {
+        if (battleManager != null && battleManager.Upgrades != null)
+        {
+            return battleManager.Upgrades.Level;
+        }
+        return 1;
+    }
+
+    public bool IsUnlocked(int index)
+    {
+        if (index < 0 || index >= slots.Length || slots[index].data == null)
+            return false;
+
+        return GetPlayerLevel() >= slots[index].data.unlockLevel;
     }
 
     private void Update()
     {
-        if (gameManager == null || !gameManager.IsGameStarted) return;
-
-        BattleManager battle = gameManager.Battle;
-        if (battle == null) return;
+        bool canAttack = (battleManager == null || battleManager.IsCombatActive);
 
         for (int i = 0; i < slots.Length; i++)
         {
-            SkillSlot slot = slots[i];
-            if (slot.data == null) continue;
+            if (slots[i].data == null) continue;
+            if (!IsUnlocked(i)) continue;
 
-            if (slot.currentCooldown > 0f)
+            if (slots[i].currentCooldown > 0f)
             {
-                slot.currentCooldown = Mathf.Max(0f, slot.currentCooldown - Time.deltaTime);
+                slots[i].currentCooldown -= Time.deltaTime;
+                if (slots[i].currentCooldown < 0f)
+                    slots[i].currentCooldown = 0f;
             }
 
-            if (slot.IsReady && battle.IsCombatActive && battle.CurrentEnemy != null)
+            if (slots[i].currentCooldown <= 0f && canAttack)
             {
-                AutoUseSkill(i, battle);
+                AutoUseSkill(i);
             }
         }
     }
 
-    private void AutoUseSkill(int slotIndex, BattleManager battle)
+    private void AutoUseSkill(int index)
     {
-        SkillSlot slot = slots[slotIndex];
-        slot.currentCooldown = slot.data.cooldown;
+        SkillData skill = slots[index].data;
+        slots[index].currentCooldown = skill.cooldown;
 
-        int baseAttack = gameManager.Stats.Current.Attack;
-        int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseAttack * slot.data.damageMultiplier));
-
-        battle.ApplySkillDamage(finalDamage);
-
-        if (slot.data.vfxPrefab != null)
+        if (skill.skillType == SkillType.SingleAttack)
         {
-            Vector3 spawnPos = (playerTransform != null) ? playerTransform.position : Vector3.zero;
-            GameObject vfx = Instantiate(slot.data.vfxPrefab, spawnPos, Quaternion.identity);
-            Destroy(vfx, 2f);
+            if (battleManager != null)
+            {
+                int dmg = Mathf.RoundToInt(battleManager.CurrentAttack * skill.damageMultiplier);
+                battleManager.ApplySkillDamage(dmg);
+            }
+        }
+        else if (skill.skillType == SkillType.Heal)
+        {
+            if (battleManager != null)
+            {
+                battleManager.HealPlayer(skill.healRatio);
+            }
         }
 
-        if (playerTransform != null && !string.IsNullOrEmpty(slot.data.animTriggerName))
+        if (skill.vfxPrefab != null && playerTransform != null)
         {
-            Animator playerAnim = playerTransform.GetComponentInChildren<Animator>();
-            if (playerAnim != null)
-                playerAnim.SetTrigger(slot.data.animTriggerName);
+            Instantiate(skill.vfxPrefab, playerTransform.position, Quaternion.identity);
         }
+
+        if (!string.IsNullOrEmpty(skill.animTriggerName) && playerAnimator != null)
+        {
+            playerAnimator.SetTrigger(skill.animTriggerName);
+        }
+    }
+
+    // 끄기 직전 남은 쿨타임 저장
+    public void SaveCooldowns()
+    {
+        if (slots == null) return;
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].data == null) continue;
+
+            string key = GetSaveKey(slots[i].data, i);
+            PlayerPrefs.SetFloat(key, Mathf.Max(0f, slots[i].currentCooldown));
+        }
+        PlayerPrefs.Save();
+    }
+
+    // 게임 시작(Continue) 시 저장된 쿨타임 불러오기
+    public void LoadCooldowns()
+    {
+        if (slots == null) return;
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].data == null) continue;
+
+            string key = GetSaveKey(slots[i].data, i);
+            if (PlayerPrefs.HasKey(key))
+            {
+                float saved = PlayerPrefs.GetFloat(key, 0f);
+                slots[i].currentCooldown = Mathf.Clamp(saved, 0f, slots[i].data.cooldown);
+            }
+        }
+    }
+
+    // 새 게임(New Start) 버튼을 누를 때 쿨타임 기록 초기화용
+    public void ResetSavedCooldowns()
+    {
+        if (slots == null) return;
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].data == null) continue;
+
+            PlayerPrefs.DeleteKey(GetSaveKey(slots[i].data, i));
+            slots[i].currentCooldown = 0f;
+        }
+        PlayerPrefs.Save();
+    }
+
+    private string GetSaveKey(SkillData data, int index)
+    {
+        string id = string.IsNullOrEmpty(data.skillId) ? $"slot_{index}" : data.skillId;
+        return CooldownSavePrefix + id;
+    }
+
+    // 에디터 Play 종료, PC 창 닫기, 모바일 백그라운드 전환 시 모두 자동 저장
+    private void OnApplicationQuit()
+    {
+        SaveCooldowns();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+            SaveCooldowns();
     }
 }
