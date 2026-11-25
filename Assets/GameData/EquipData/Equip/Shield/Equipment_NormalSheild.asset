@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   id: NormalSheld
   displayName: "\uD3C9\uBC94\uD55C \uBC29\uD328"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5364a532c77cd43bc8549a556cb49758, type: 3}
   visual: {fileID: 11400000, guid: 26e9fb6263f14304ca9ff26ae34790dd, type: 2}
   slot: 2
   rarity: 0

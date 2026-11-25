@@ -17,8 +17,8 @@ MonoBehaviour:
   icon: {fileID: -7650184365866704765, guid: d1bc3ad920b0d41c5b5d8aff14f0dee9, type: 3}
   visual: {fileID: 11400000, guid: d5b9044268a83c9428b231906665ec39, type: 2}
   slot: 1
-  rarity: 0
+  rarity: 1
   minAttack: 0
   maxAttack: 0
-  minHp: 10
-  maxHp: 15
+  minHp: 13
+  maxHp: 16

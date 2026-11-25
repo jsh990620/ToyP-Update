@@ -13,8 +13,26 @@ MonoBehaviour:
   m_Name: EquipmentCatalog
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentCatalog
   definitions:
-  - {fileID: 11400000, guid: 69f24de1a3ad18f438f270591058e332, type: 2}
   - {fileID: 11400000, guid: a572f2880cbf75c49a3ecef6f7198169, type: 2}
-  - {fileID: 11400000, guid: c94bdcbf2439c4a4788e3caa36b003f2, type: 2}
+  - {fileID: 11400000, guid: 43f4642843a5f074a96a277c6fd8f978, type: 2}
+  - {fileID: 11400000, guid: d60f1bdc8cb99d94c97a0302219cf75f, type: 2}
+  - {fileID: 11400000, guid: 5e9fc78e89cb1e34497f166192c31f16, type: 2}
+  - {fileID: 11400000, guid: 00ea224a3e13a244fb1752c413ce8c69, type: 2}
+  - {fileID: 11400000, guid: 11f4bd218120966469087fcc4fda7534, type: 2}
+  - {fileID: 11400000, guid: 46c9b403fcc4a5f419797de670054055, type: 2}
+  - {fileID: 11400000, guid: 6a2907c2d95b37241a876eb42b176359, type: 2}
+  - {fileID: 11400000, guid: 124d310efc1cb094eb7975833dc1c06e, type: 2}
+  - {fileID: 11400000, guid: 773f5d3d2dd3ac940a86e9c2a84a9f6d, type: 2}
+  - {fileID: 11400000, guid: e8170744bf76bbb4bb1215a3228ea8f2, type: 2}
+  - {fileID: 11400000, guid: a37cc50a70f54f245ba88436cedbb752, type: 2}
+  - {fileID: 11400000, guid: ede6d3767586dc24296af17249ff02c8, type: 2}
+  - {fileID: 11400000, guid: dd838521e2a13954e8871f01b29a37c0, type: 2}
   - {fileID: 11400000, guid: 7aa69cfe93628da4fb406c3a33f76af4, type: 2}
   - {fileID: 11400000, guid: 0462e9f67ca0b3e4d98fac985de9f8a2, type: 2}
+  - {fileID: 11400000, guid: c94bdcbf2439c4a4788e3caa36b003f2, type: 2}
+  - {fileID: 11400000, guid: 696f5072859c57640bfa7ca8ee5c3ad8, type: 2}
+  - {fileID: 11400000, guid: 69f24de1a3ad18f438f270591058e332, type: 2}
+  - {fileID: 11400000, guid: e4240efec891c8748ab5b17196f843d3, type: 2}
+  - {fileID: 11400000, guid: 44991dfa96fdd0c4fa12d74e2d4ea2ff, type: 2}
+  - {fileID: 11400000, guid: 4c98ac03527f1ba41982970870553c58, type: 2}
+  - {fileID: 11400000, guid: 270b013415eb96e4182b3ef8fc0f195a, type: 2}

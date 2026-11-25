@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   id: Dark_Sword
   displayName: "\uB2E4\uD06C \uC18C\uB4DC"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9794293e4605a44d0826e3814ddc8431, type: 3}
   visual: {fileID: 11400000, guid: 8a9a794b121dd2c469dbba18231e7e4e, type: 2}
   slot: 0
   rarity: 1
