@@ -400,7 +400,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3538407359250853795}
-  - component: {fileID: 3182685834047768395}
+  - component: {fileID: 5695256701839392981}
   m_Layer: 0
   m_Name: Content
   m_TagString: Untagged
@@ -430,7 +430,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -30, y: -30}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &3182685834047768395
+--- !u!114 &5695256701839392981
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1641,7 +1641,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3061477604356708808}
-  - component: {fileID: 2893736663098268038}
+  - component: {fileID: 7493855695255272267}
   m_Layer: 0
   m_Name: LevelUpPanel
   m_TagString: Untagged
@@ -1672,7 +1672,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -335.0358}
   m_SizeDelta: {x: 620, y: 356.69952}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2893736663098268038
+--- !u!114 &7493855695255272267
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1702,6 +1702,38 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 3538407359250853795}
     m_Modifications:
+    - target: {fileID: 1759997937015098793, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 1759997937015098793, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2675547640747481248, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2885456105574230024, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 2885456105574230024, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3060578408820774180, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 3060578408820774180, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3571784728000782155, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3604599768953808662, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1782,9 +1814,49 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3934614515544631294, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 3934614515544631294, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4162261454316017173, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 4162261454316017173, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4551159862419549770, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 4551159862419549770, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6681268334921485290, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 6681268334921485290, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6790863326264708703, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
       propertyPath: m_Name
       value: UpgradeRow
+      objectReference: {fileID: 0}
+    - target: {fileID: 8618585314623445467, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 7cc843accb03ea84f898046d57c9c4cc, type: 2}
+    - target: {fileID: 8618585314623445467, guid: 12599c6bdf7ce7c498c70a1bb8663b34, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
