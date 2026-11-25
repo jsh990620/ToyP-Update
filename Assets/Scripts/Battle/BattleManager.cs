@@ -79,8 +79,20 @@ public class BattleManager : MonoBehaviour
     private void PlayerAttack()
     {
         if (enemy == null) return;
+        ApplyDamageToEnemy(stats.Current.Attack);
+    }
 
-        enemyHp = Mathf.Max(0, enemyHp - Mathf.Max(1, stats.Current.Attack - enemy.Defense));
+    public void ApplySkillDamage(int rawDamage)
+    {
+        if (!initialized || waitingForRespawn || !combatActive || enemy == null) return;
+        ApplyDamageToEnemy(rawDamage);
+    }
+
+    private void ApplyDamageToEnemy(int rawDamage)
+    {
+        if (enemy == null) return;
+
+        enemyHp = Mathf.Max(0, enemyHp - Mathf.Max(1, rawDamage - enemy.Defense));
         PlayerAttacked?.Invoke();
         Changed?.Invoke();
 
@@ -97,7 +109,6 @@ public class BattleManager : MonoBehaviour
 
         float delay = respawnDelay;
 
-        // 보스 처치 직후 스테이지가 바뀌어 배경 전환이 필요한 경우, 즉시 암전 연출을 시작하고 대기
         if (backgroundManager != null && backgroundManager.TryStartStageTransition())
         {
             delay = Mathf.Max(respawnDelay, backgroundManager.GetBlackoutReadyDelay());
