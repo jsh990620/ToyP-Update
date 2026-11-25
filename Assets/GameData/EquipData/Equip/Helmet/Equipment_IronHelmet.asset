@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Equipment_IronHelmet
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   id: Iron_Helmet
-  displayName: "\uCCA0 \uD5EC\uBA67"
+  displayName: "\uCCA0 \uD22C\uAD6C"
   icon: {fileID: 21300000, guid: b1873796bc6a04d0e851a8b13585448b, type: 3}
   visual: {fileID: 11400000, guid: dd42850b18142df4db5ee823fa42381b, type: 2}
   slot: 3

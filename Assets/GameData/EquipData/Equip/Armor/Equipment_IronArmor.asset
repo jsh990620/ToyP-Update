@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5663fb7bf6ad6cc41888558f8a0360c6, type: 3}
+  m_Name: Equipment_IronArmor
+  m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
+  id: Iron_Armor
+  displayName: "\uCCA0 \uAC11\uC637"
+  icon: {fileID: -8707472796148539467, guid: 7c5a293137726445abd2b50a8922119b, type: 3}
+  visual: {fileID: 11400000, guid: c6e0a1fb34ceb16428cda85ee70db9d0, type: 2}
+  slot: 1
+  rarity: 0
+  minAttack: 0
+  maxAttack: 0
+  minHp: 10
+  maxHp: 15

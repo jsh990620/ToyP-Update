@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Equipment_WoodShield
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentDefinition
   id: Wood_Shield
-  displayName: "\uB098\uBB34\uBC29\uD328"
+  displayName: "\uB098\uBB34 \uBC29\uD328"
   icon: {fileID: 21300000, guid: 8a48d37b36401284ab682c6f4001638d, type: 3}
   visual: {fileID: 11400000, guid: 2f2e191c74b05dd4b87892e9dcef64bf, type: 2}
   slot: 2
