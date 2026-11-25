@@ -16,7 +16,17 @@ public class EquipmentPanelUI : MonoBehaviour
     [SerializeField] private TMP_Text lampText, itemNameText, itemStatsText;
     [SerializeField] private Button drawButton, equipButton, sellButton;
     [SerializeField] private bool autoEquipOnDraw;
+
     [SerializeField] private EquipmentDrawPopup drawPopup;
+
+    [Header("부위별 교체 창")]
+    [SerializeField] private RectTransform pickerOverlay;
+    [SerializeField] private RectTransform slotPickerPanel;
+    [SerializeField] private ScrollRect pickerScroll;
+    [SerializeField] private TMP_Text pickerTitle;
+    [Tooltip("선택 사항. 해당 부위 장비가 없을 때 표시할 안내 문구")]
+    [SerializeField] private TMP_Text pickerEmptyText;
+    private readonly List<EquipmentSlotUI> pickerCells = new List<EquipmentSlotUI>();
 
     private static readonly EquipmentSlot[] Slots = {
         EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Helmet,
@@ -39,6 +49,7 @@ public class EquipmentPanelUI : MonoBehaviour
             Debug.LogError("EquipmentPanelUI: Game, 탭, ScrollRect와 Content, 프리팹, 착용 6칸, 버튼과 텍스트를 연결하세요.", this);
             yield break;
         }
+        CloseSlotPicker();
         while (game.Equipment == null || game.Currency == null) yield return null;
         bound = true;
         game.Equipment.Changed += Refresh;
@@ -52,6 +63,7 @@ public class EquipmentPanelUI : MonoBehaviour
 
     private void OnDisable()
     {
+        CloseSlotPicker();
         StopAllCoroutines();
         if (!bound) return;
         bound = false;
@@ -73,7 +85,11 @@ public class EquipmentPanelUI : MonoBehaviour
     private EquipmentInstance Selected => inventoryTabs.SelectedIndex == 1
         ? game.Equipment.GetEquipped(Slots[wornIndex]) : selectedBagItem;
 
-    private void OnTab(int index) => Refresh();
+    private void OnTab(int index)
+    {
+        CloseSlotPicker();
+        Refresh();
+    }
 
     private void Refresh()
     {
@@ -104,22 +120,110 @@ public class EquipmentPanelUI : MonoBehaviour
         inventoryTabs.SetLabel(1, $"착용 장비 {occupied}/{Slots.Length}");
         RefreshCurrency();
         ShowDetails();
+        if (pickerOverlay && pickerOverlay.gameObject.activeSelf && pickerScroll && pickerScroll.content) RefreshPicker();
     }
 
-    private void Bind(EquipmentSlotUI cell, EquipmentInstance item, int index, bool selected)
+    private void Bind(EquipmentSlotUI cell, EquipmentInstance item, int index, bool selected, System.Action<EquipmentSlotUI> click = null)
     {
         var def = game.Equipment.GetDefinition(item);
         Sprite frame = commonFrame;
         if (def != null && def.rarity == EquipmentRarity.Rare) frame = rareFrame;
         if (def != null && def.rarity == EquipmentRarity.Epic) frame = epicFrame;
-        cell.Bind(item, def, frame, index, index < 0 ? "" : Names[index], selected, SelectCell);
+        int slotIndex = index;
+
+        // 보유 장비와 SlotPicker는 아이템 데이터에서 부위를 가져온다.
+        if (slotIndex < 0 && def != null)
+            slotIndex = System.Array.IndexOf(Slots, def.slot);
+
+        string slotName = slotIndex >= 0 ? Names[slotIndex] : "";
+
+        cell.Bind(item, def, frame, index, slotName, selected, click ?? SelectCell);
     }
 
     private void SelectCell(EquipmentSlotUI cell)
     {
-        if (cell.EquippedIndex < 0) selectedBagItem = cell.Item;
-        else wornIndex = cell.EquippedIndex;
+        if (cell.EquippedIndex < 0)
+        {
+            selectedBagItem = cell.Item;
+            Refresh();
+            return;
+        }
+        wornIndex = cell.EquippedIndex;
         Refresh();
+        if (!pickerOverlay || !slotPickerPanel || !pickerScroll || !pickerScroll.content)
+        {
+            Debug.LogWarning("교체 창의 Picker Overlay, Slot Picker Panel, Picker Scroll과 Content를 연결하세요.", this);
+            return;
+        }
+        pickerOverlay.gameObject.SetActive(true);
+        slotPickerPanel.gameObject.SetActive(true);
+        RefreshPicker();
+        Canvas.ForceUpdateCanvases();
+        PositionPicker((RectTransform)cell.transform);
+        pickerScroll.StopMovement();
+        pickerScroll.verticalNormalizedPosition = 1f;
+    }
+
+    private void PositionPicker(RectTransform slot)
+    {
+        var corners = new Vector3[4];
+        slot.GetWorldCorners(corners);
+        Vector3 low = pickerOverlay.InverseTransformPoint(corners[0]);
+        Vector3 high = pickerOverlay.InverseTransformPoint(corners[2]);
+        Rect area = pickerOverlay.rect;
+        Rect panel = slotPickerPanel.rect;
+        const float gap = 8f;
+        float x = high.x + gap - panel.xMin;
+        if (x + panel.xMax > area.xMax - gap)
+            x = low.x - gap - panel.xMax;
+        float y = (low.y + high.y) * 0.5f - panel.center.y;
+        slotPickerPanel.localPosition = new Vector3(
+            Mathf.Clamp(x, area.xMin + gap - panel.xMin, area.xMax - gap - panel.xMax),
+            Mathf.Clamp(y, area.yMin + gap - panel.yMin, area.yMax - gap - panel.yMax), 0);
+    }
+
+    private void RefreshPicker()
+    {
+        var bag = game.Equipment.Inventory;
+        int count = 0;
+        for (int i = bag.Count - 1; i >= 0; i--)
+        {
+            var item = bag[i];
+            var def = game.Equipment.GetDefinition(item);
+            if (def == null || def.slot != Slots[wornIndex]) continue;
+            if (count == pickerCells.Count)
+                pickerCells.Add(Instantiate(itemPrefab, pickerScroll.content, false));
+            var cell = pickerCells[count++];
+            cell.gameObject.SetActive(true);
+            Bind(cell, item, -1, item.isEquipped, EquipFromPicker);
+        }
+        for (int i = count; i < pickerCells.Count; i++)
+            pickerCells[i].gameObject.SetActive(false);
+        string title = Names[wornIndex] + " 교체";
+        if (pickerTitle)
+            pickerTitle.text = count == 0 && !pickerEmptyText ? title + "\n보유 장비 없음" : title;
+        if (pickerEmptyText)
+        {
+            pickerEmptyText.text = "보유 중인 " + Names[wornIndex] + " 장비가 없습니다.";
+            pickerEmptyText.gameObject.SetActive(count == 0);
+        }
+    }
+
+    private void EquipFromPicker(EquipmentSlotUI cell)
+    {
+        var item = cell.Item;
+        if (item == null) return;
+        if (!item.isEquipped)
+        {
+            if (!game.Equipment.TryEquip(item.instanceId)) return;
+            game.SaveNow();
+        }
+        CloseSlotPicker();
+    }
+
+    public void CloseSlotPicker()
+    {
+        if (pickerOverlay) pickerOverlay.gameObject.SetActive(false);
     }
 
     private void ShowDetails()
@@ -150,60 +254,39 @@ public class EquipmentPanelUI : MonoBehaviour
 
     private void Draw()
     {
-        // 팝업을 보는 동안 연속 입력으로 램프가 또 소모되는 걸 막는다.
-        if (drawPopup && drawPopup.gameObject.activeInHierarchy)
-            return;
-
+        if (drawPopup && drawPopup.gameObject.activeInHierarchy) return;
         if (!game.Equipment.TryDraw(out var item))
         {
             itemStatsText.text = "뽑기 실패 · 램프, 보유 공간, 카탈로그 등급을 확인하세요.";
             return;
         }
-
-        if (autoEquipOnDraw)
-            game.Equipment.TryEquip(item.instanceId);
-
+        if (autoEquipOnDraw) game.Equipment.TryEquip(item.instanceId);
         selectedBagItem = item;
         inventoryTabs.SelectTab(0);
         Refresh();
-
         Canvas.ForceUpdateCanvases();
         inventoryScroll.StopMovement();
         inventoryScroll.verticalNormalizedPosition = 1f;
         game.SaveNow();
-
         var def = game.Equipment.GetDefinition(item);
-        if (!drawPopup || def == null || autoEquipOnDraw)
-            return;
-
-        Color gradeColor = new Color32(205, 205, 205, 255);
-        string gradeName = "커먼";
-
+        if (autoEquipOnDraw || !drawPopup || def == null) return;
+        string rarity = "커먼";
+        Color color = new Color32(205, 205, 205, 255);
         if (def.rarity == EquipmentRarity.Rare)
         {
-            gradeName = "레어";
-            gradeColor = new Color32(201, 146, 255, 255);
+            rarity = "레어";
+            color = new Color32(201, 146, 255, 255);
         }
         else if (def.rarity == EquipmentRarity.Epic)
         {
-            gradeName = "에픽";
-            gradeColor = new Color32(255, 208, 72, 255);
+            rarity = "에픽";
+            color = new Color32(255, 208, 72, 255);
         }
-
-        int slotIndex = System.Array.IndexOf(Slots, def.slot);
-        string slotName = slotIndex >= 0 ? Names[slotIndex] : def.slot.ToString();
-
-        drawPopup.Show(
-            def.icon,
-            $"{gradeName} · {slotName}",
-            def.displayName,
-            itemStatsText.text,
-            gradeColor,
-            def.rarity,
-            () =>
-            {
-                if (game.Equipment.TryEquip(item.instanceId))
-                    game.SaveNow();
+        int index = System.Array.IndexOf(Slots, def.slot);
+        string slotName = index >= 0 ? Names[index] : def.slot.ToString();
+        drawPopup.Show(def.icon, rarity + " · " + slotName, def.displayName, itemStatsText.text,
+            color, def.rarity, () => {
+                if (game.Equipment.TryEquip(item.instanceId)) game.SaveNow();
             });
     }
 
