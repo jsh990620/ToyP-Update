@@ -1,5 +1,6 @@
+using System.Collections;
 using UnityEngine;
-using TMPro; // 일반 Text를 쓰신다면 UnityEngine.UI로 변경
+using TMPro;
 
 public class SkillTooltipUI : MonoBehaviour
 {
@@ -7,7 +8,9 @@ public class SkillTooltipUI : MonoBehaviour
 
     [SerializeField] private GameObject panel;
     [SerializeField] private TextMeshProUGUI messageText;
-    [SerializeField] private Vector3 offset = new Vector3(0f, 65f, 0f);
+    [SerializeField] private float displayDuration = 1.5f;
+
+    private Coroutine hideCoroutine;
 
     private void Awake()
     {
@@ -15,13 +18,23 @@ public class SkillTooltipUI : MonoBehaviour
         Hide();
     }
 
-    public void Show(string message, Vector3 slotWorldPos)
+    public void Show(string message)
     {
-        if (panel == null) return;
+        if (panel == null || messageText == null) return;
 
         messageText.text = message;
-        panel.transform.position = slotWorldPos + offset;
         panel.SetActive(true);
+
+        if (hideCoroutine != null)
+            StopCoroutine(hideCoroutine);
+
+        hideCoroutine = StartCoroutine(AutoHideRoutine());
+    }
+
+    private IEnumerator AutoHideRoutine()
+    {
+        yield return new WaitForSeconds(displayDuration);
+        Hide();
     }
 
     public void Hide()

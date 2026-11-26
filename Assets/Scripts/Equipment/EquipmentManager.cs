@@ -88,6 +88,18 @@ public class EquipmentManager
         return true;
     }
 
+    public bool TryUnequip(string instanceId)
+    {
+        EquipmentInstance item = data.inventory.Find(x => x.instanceId == instanceId);
+
+        if (item == null || !item.isEquipped)
+            return false;
+
+        item.isEquipped = false;
+        Changed?.Invoke();
+        return true;
+    }
+
     public bool ToggleLock(string instanceId)
     {
         var item = data.inventory.Find(x => x.instanceId == instanceId);

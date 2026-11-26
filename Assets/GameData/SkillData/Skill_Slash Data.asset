@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Skill_Slash Data
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillId: slash_01
-  skillName: Slash
+  skillName: "\uAC80\uAE30"
   icon: {fileID: 4184462085654906606, guid: 93fcd6d596344f141971afa2fac8d185, type: 3}
-  unlockLevel: 1
+  unlockLevel: 10
   skillType: 0
   cooldown: 15
   damageMultiplier: 1.7
@@ -26,6 +26,6 @@ MonoBehaviour:
   duration: 0
   vfxPrefab: {fileID: 9020601131528106578, guid: 0b41bdb38537afc458365a0b08a3ddc1, type: 3}
   vfxOffset: {x: 0, y: 0, z: 0}
-  animTriggerName: Skill
+  animTriggerName: Skill_Slash
   vfxDelay: 0.5
   castLockDuration: 1
