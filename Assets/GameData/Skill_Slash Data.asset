@@ -15,11 +15,17 @@ MonoBehaviour:
   skillId: slash_01
   skillName: Slash
   icon: {fileID: 4184462085654906606, guid: 93fcd6d596344f141971afa2fac8d185, type: 3}
-  unlockLevel: 10
+  unlockLevel: 1
   skillType: 0
-  cooldown: 5
+  cooldown: 3
   damageMultiplier: 1.7
+  hitCount: 1
+  hitInterval: 1
+  hitDelay: 0.5
   healRatio: 0
   duration: 0
   vfxPrefab: {fileID: 9020601131528106578, guid: 0b41bdb38537afc458365a0b08a3ddc1, type: 3}
-  animTriggerName: Skill
+  vfxOffset: {x: 0, y: 0, z: 0}
+  animTriggerName: Skill_Slash
+  vfxDelay: 0.5
+  castLockDuration: 1

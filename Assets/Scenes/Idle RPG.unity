@@ -5853,7 +5853,7 @@ MonoBehaviour:
   - {fileID: 1956750223}
   - {fileID: 1590298429}
   - {fileID: 7147525408244787820, guid: 0181b01453fa79147bf9a861e9a47c80, type: 3}
-  isOneBasedStage: 0
+  isOneBasedStage: 1
   bossDeathWaitTime: 0.3
   fadeDuration: 1
   blackHoldTime: 0.5
@@ -7356,7 +7356,7 @@ MonoBehaviour:
   gameManager: {fileID: 945793739}
   scrollSpeed: 4
   loopDistance: 160
-  autoTileSingleSprite: 1
+  autoTileSingleSprite: 0
   fallbackCloneCount: 2
   width: 20.48
 --- !u!1 &1591819082
