@@ -9,7 +9,6 @@ public class EnemySnapshot
     public string Name;
     public int MaxHp;
     public int Attack;
-    public int Defense;
     public long GoldReward;
     public int ExpReward;
     public int LampReward;
@@ -18,6 +17,12 @@ public class EnemySnapshot
 
 public class StageManager
 {
+    // 50스테이지 밸런스 검증 완료된 스테이지당 성장 배율
+    private const double HpGrowthPerStage = 1.17;
+    private const double AttackGrowthPerStage = 1.115;
+    private const double GoldGrowthPerStage = 1.15;
+    private const double ExpGrowthPerStage = 1.14;
+
     private readonly GameData data;
     private readonly MonsterCatalog catalog;
     public event Action Changed;
@@ -33,8 +38,7 @@ public class StageManager
         this.data = data ?? throw new ArgumentNullException(nameof(data));
         this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
 
-        // 이전 저장 데이터에서 보스에게 패배한 후 2/2 처치 수가 남아 있던 상태를 정리.
-        // 다시 일반 몬스터를 지정된 수만큼 처치하면 자동으로 보스에 재도전한다.
+        // 이전 저장 데이터에서 보스에게 패배한 후 처치 수가 남아 있던 상태를 정리.
         if (data.bossUnlocked && !data.bossChallengeRequested &&
             data.stageKillCount >= RequiredKills)
         {
@@ -60,17 +64,15 @@ public class StageManager
         if (monster == null)
             throw new InvalidOperationException($"Stage {stageNumber}: {(boss ? "Boss Monster" : "Normal Monsters")} 설정이 비어 있습니다.");
 
-        // 같은 몬스터 원본이라도 높은 스테이지에서 더 강해지도록 성장률 적용.
-        // 배율은 임시 값이며, 실제 밸런싱 시 조정해야 한다.
+        // Stage가 올라갈 때마다 50스테이지 기준 밸런스 배율로 스탯과 보상이 증가
         return new EnemySnapshot
         {
             Definition = monster,
             Name = monster.displayName,
-            MaxHp = ScaleInt(Math.Max(1, monster.maxHp), 1.20, stageNumber),
-            Attack = ScaleInt(monster.attack, 1.12, stageNumber),
-            Defense = ScaleInt(monster.defense, 1.08, stageNumber),
-            GoldReward = ScaleLong(monster.goldReward, 1.15, stageNumber),
-            ExpReward = ScaleInt(monster.expReward, 1.10, stageNumber),
+            MaxHp = ScaleInt(Math.Max(1, monster.maxHp), HpGrowthPerStage, stageNumber),
+            Attack = ScaleInt(monster.attack, AttackGrowthPerStage, stageNumber),
+            GoldReward = ScaleLong(monster.goldReward, GoldGrowthPerStage, stageNumber),
+            ExpReward = ScaleInt(monster.expReward, ExpGrowthPerStage, stageNumber),
             LampReward = UnityEngine.Random.value < monster.lampDropChance ? monster.lampReward : 0,
             IsBoss = boss
         };
@@ -99,7 +101,6 @@ public class StageManager
         }
         else if (!data.bossChallengeRequested)
         {
-            // 보스전 실패 후에도 일반 몬스터 처치 수를 다시 쌓을 수 있어야 한다.
             data.stageKillCount++;
             if (data.stageKillCount >= RequiredKills)
             {
@@ -114,13 +115,9 @@ public class StageManager
 
     public void OnPlayerDefeated(EnemySnapshot enemy)
     {
-        // 현재 스테이지의 진행도 초기화
         data.stageKillCount = 0;
-
-        // 보스 해금 및 도전 상태 초기화
         data.bossUnlocked = false;
         data.bossChallengeRequested = false;
-
         Changed?.Invoke();
     }
 

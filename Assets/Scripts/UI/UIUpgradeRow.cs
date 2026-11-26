@@ -71,8 +71,21 @@ public class UIUpgradeRow : MonoBehaviour
                 cost = game.Upgrades.GetHpUpgradeCost();
                 break;
 
-            case UpgradeType.AttackSpeed: // AttackSpeed: 1.00 배율 -> 1.05 배율
-                statValue.text = $"{stats.AttackSpeed:F2} → {stats.AttackSpeed + PlayerStatsService.AttackSpeedGainPerUpgrade:F2}";
+            case UpgradeType.AttackSpeed:
+                float currentSpeed = stats.AttackSpeed;
+                if (currentSpeed >= PlayerStatsService.MaxAttackSpeed - 0.0001f)
+                {
+                    statValue.text = $"{PlayerStatsService.MaxAttackSpeed:F2} (MAX)";
+                    costText.text = "MAX";
+                    upgradeButton.interactable = false;
+                    return;
+                }
+
+                float nextSpeed = Mathf.Min(
+                    PlayerStatsService.MaxAttackSpeed,
+                    currentSpeed + PlayerStatsService.AttackSpeedGainPerUpgrade
+                );
+                statValue.text = $"{currentSpeed:F2} → {nextSpeed:F2}";
                 cost = game.Upgrades.GetAttackSpeedUpgradeCost();
                 break;
 
@@ -123,6 +136,11 @@ public class UIUpgradeRow : MonoBehaviour
                 success = game.Upgrades.TryUpgradeHp();
                 break;
             case UpgradeType.AttackSpeed:
+                if (game.Stats.Current.AttackSpeed >= PlayerStatsService.MaxAttackSpeed - 0.0001f)
+                {
+                    Refresh();
+                    return;
+                }
                 success = game.Upgrades.TryUpgradeAttackSpeed();
                 break;
             case UpgradeType.CritChance:

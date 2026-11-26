@@ -2,6 +2,8 @@ using System;
 
 public class UpgradeManager
 {
+    private const float FloatEpsilon = 0.0001f;
+
     private readonly GameData data;
     private readonly CurrencyManager currency;
     public event Action Changed;
@@ -20,13 +22,28 @@ public class UpgradeManager
         this.currency = currency;
     }
 
-    public long GetAttackUpgradeCost() => 30L + data.attackUpgradeLevel * 20L;
-    public long GetHpUpgradeCost() => 30L + data.hpUpgradeLevel * 20L;
-    // 새 능력치의 테스트용 비용 공식: 50G부터 30G씩 증가.
-    public long GetAttackSpeedUpgradeCost() => 50L + data.attackSpeedUpgradeLevel * 30L;
-    public long GetCritChanceUpgradeCost() => 50L + data.critChanceUpgradeLevel * 30L;
-    public long GetCritDamageUpgradeCost() => 50L + data.critDamageUpgradeLevel * 30L;
-    public long GetExpRequired() => 30L * data.level;
+    // 50스테이지(시간당 약 470만 G) 기준 밸런싱된 비용 공식
+    public long GetAttackUpgradeCost() => CalculateExpCost(10L, 1.11, data.attackUpgradeLevel);
+    public long GetHpUpgradeCost() => CalculateExpCost(10L, 1.11, data.hpUpgradeLevel);
+    public long GetAttackSpeedUpgradeCost() => CalculateExpCost(50L, 1.055, data.attackSpeedUpgradeLevel); // Lv.200 MAX
+    public long GetCritChanceUpgradeCost() => CalculateExpCost(50L, 1.011, data.critChanceUpgradeLevel);   // Lv.950 MAX
+    public long GetCritDamageUpgradeCost() => CalculateExpCost(30L, 1.13, data.critDamageUpgradeLevel);
+
+    // 50스테이지 기준 캐릭터 레벨 약 45~55 도달 템포
+    public long GetExpRequired() => CalculateExpCost(50L, 1.18, Math.Max(0, data.level - 1));
+
+    private long CalculateExpCost(long baseCost, double growthRate, int level)
+    {
+        double raw = baseCost * Math.Pow(growthRate, Math.Max(0, level));
+        
+        if (double.IsInfinity(raw) || raw >= long.MaxValue / 2.0)
+            return long.MaxValue / 2L;
+
+        if (raw >= 100)
+            return (long)(Math.Floor(raw / 10.0) * 10);
+
+        return Math.Max(1L, (long)Math.Round(raw));
+    }
 
     public bool TryUpgradeAttack()
     {
@@ -46,7 +63,12 @@ public class UpgradeManager
 
     public bool TryUpgradeAttackSpeed()
     {
+        float currentSpeed = PlayerStatsService.BaseAttackSpeed
+            + Math.Max(0, data.attackSpeedUpgradeLevel) * PlayerStatsService.AttackSpeedGainPerUpgrade;
+
+        if (currentSpeed >= PlayerStatsService.MaxAttackSpeed - FloatEpsilon) return false;
         if (!currency.TrySpendGold(GetAttackSpeedUpgradeCost())) return false;
+        
         data.attackSpeedUpgradeLevel++;
         Changed?.Invoke();
         return true;
@@ -57,8 +79,9 @@ public class UpgradeManager
         float currentChance = PlayerStatsService.BaseCritChance
             + Math.Max(0, data.critChanceUpgradeLevel) * PlayerStatsService.CritChanceGainPerUpgrade;
 
-        if (currentChance >= PlayerStatsService.MaxCritChance) return false;
+        if (currentChance >= PlayerStatsService.MaxCritChance - FloatEpsilon) return false;
         if (!currency.TrySpendGold(GetCritChanceUpgradeCost())) return false;
+        
         data.critChanceUpgradeLevel++;
         Changed?.Invoke();
         return true;
