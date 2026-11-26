@@ -78,7 +78,7 @@ public class EnemyViewSpawner : MonoBehaviour
         currentEnemyObject = Instantiate(
             enemy.Definition.prefab, spawnPoint.position, spawnPoint.rotation, transform);
         currentAnimator = currentEnemyObject.GetComponentInChildren<MonsterAnimator>(true);
-        currentAnimator?.Moving(true);
+        currentAnimator?.Moving(false);
 
         MonsterWorldHpUI healthUI = currentEnemyObject.GetComponentInChildren<MonsterWorldHpUI>(true);
         if (healthUI != null) healthUI.Initialize(battle, enemy);

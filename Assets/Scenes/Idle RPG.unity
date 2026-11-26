@@ -2314,7 +2314,7 @@ MonoBehaviour:
   game: {fileID: 945793739}
   spawnPoint: {fileID: 1169406065}
   stopPoint: {fileID: 245235687}
-  moveSpeed: 2.5
+  moveSpeed: 4
   arriveDistance: 0.02
   damagePopupPrefab: {fileID: 4362092327919055412, guid: c03b7f197bf55354db20461e593e610e, type: 3}
   damageTextOffset: {x: 0, y: 0.8, z: 0}
