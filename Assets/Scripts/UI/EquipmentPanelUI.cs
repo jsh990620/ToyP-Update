@@ -224,11 +224,14 @@ public class EquipmentPanelUI : MonoBehaviour
     {
         var item = cell.Item;
         if (item == null) return;
-        if (!item.isEquipped)
-        {
-            if (!game.Equipment.TryEquip(item.instanceId)) return;
-            game.SaveNow();
-        }
+
+        bool changed = item.isEquipped
+            ? game.Equipment.TryUnequip(item.instanceId)
+            : game.Equipment.TryEquip(item.instanceId);
+
+        if (!changed) return;
+
+        game.SaveNow();
         CloseSlotPicker();
     }
 
