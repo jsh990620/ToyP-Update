@@ -266,7 +266,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4919616457122231373}
   - component: {fileID: 5676493312831074662}
-  - component: {fileID: 5939023551073238440}
+  - component: {fileID: 1650710507426289638}
   - component: {fileID: 7781394694445706023}
   - component: {fileID: -7160449556136635124}
   m_Layer: 0
@@ -351,7 +351,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!95 &5939023551073238440
+--- !u!95 &1650710507426289638
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -361,7 +361,7 @@ Animator:
   m_GameObject: {fileID: 6464158578711136361}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 15836b784b8113b42a1447e250ab7549, type: 2}
+  m_Controller: {fileID: 9100000, guid: 46ba8d0af50ae974987f8b8a63d094a7, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -385,7 +385,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 320b37144c6c95b449b6627ef6d967f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterAnimator
-  animator: {fileID: 5939023551073238440, guid: 6dd6d62e9d040414c92e46fda3cb2304, type: 3}
+  animator: {fileID: 1650710507426289638}
   targetSprite: {fileID: 5676493312831074662}
   effectVisualRoot: {fileID: 0}
   movingBool: isMoving
