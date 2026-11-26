@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1226f4dc6164489441980382fab49, type: 3}
+  m_Name: Stage_37
+  m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
+  onlineGoldPerHour: 765760
+  stageNumber: 1
+  killsToUnlockBoss: 15
+  normalMonsters:
+  - {fileID: 11400000, guid: 95d5fc5353fee9540a11c2d5867c27b7, type: 2}
+  - {fileID: 11400000, guid: 2de2095eaea94db459f304f9a906f5c8, type: 2}
+  bossMonster: {fileID: 11400000, guid: b25890a52d1b4694fab0b45a8f5de68d, type: 2}
