@@ -27,7 +27,7 @@ public class PlayerStatsService
     public const float BaseAttackSpeed = 1f;
     public const float AttackSpeedGainPerUpgrade = 0.05f;
     
-    public const float BaseCritChance = 5f;             // 예: 기본 5%
+    public const float BaseCritChance = 100f;             // 예: 기본 5%
     public const float CritChanceGainPerUpgrade = 0.1f;   // 예: 강화당 +1%
     public const float MaxCritChance = 100f;            // 치명타확률 상한선
     

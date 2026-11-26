@@ -18,6 +18,10 @@ public class EnemyViewSpawner : MonoBehaviour
     [SerializeField] private DamagePopupText damagePopupPrefab;
     [SerializeField] private Vector3 damageTextOffset = new Vector3(0f, 0.8f, 0f);
 
+    [Header("Hit Effects")]
+    [SerializeField] private ParticleSystem critHitEffectPrefab;
+    [SerializeField] private Vector3 hitEffectOffset = new Vector3(0f, 0.5f, 0f);
+
     private GameObject currentEnemyObject;
     private MonsterAnimator currentAnimator;
     private bool approaching;
@@ -78,7 +82,7 @@ public class EnemyViewSpawner : MonoBehaviour
         currentEnemyObject = Instantiate(
             enemy.Definition.prefab, spawnPoint.position, spawnPoint.rotation, transform);
         currentAnimator = currentEnemyObject.GetComponentInChildren<MonsterAnimator>(true);
-        currentAnimator?.Moving(true);
+        currentAnimator?.Moving(false);
 
         MonsterWorldHpUI healthUI = currentEnemyObject.GetComponentInChildren<MonsterWorldHpUI>(true);
         if (healthUI != null) healthUI.Initialize(battle, enemy);
@@ -89,11 +93,18 @@ public class EnemyViewSpawner : MonoBehaviour
 
     private void OnEnemyDamaged(int damage, bool isCritical)
     {
-        if (damagePopupPrefab == null) return;
-
         Vector3 basePos = currentEnemyObject != null
-            ? currentEnemyObject.transform.position
-            : stopPoint.position;
+                ? currentEnemyObject.transform.position
+                : stopPoint.position;
+
+        if (isCritical && critHitEffectPrefab != null)
+        {
+            Vector3 effectPos = basePos + hitEffectOffset;
+            ParticleSystem effect = Instantiate(critHitEffectPrefab, effectPos, Quaternion.identity, transform);
+            effect.Play();
+        }
+
+        if (damagePopupPrefab == null) return;
 
         float randomX = UnityEngine.Random.Range(-0.2f, 0.2f);
         Vector3 spawnPos = basePos + damageTextOffset + new Vector3(randomX, 0f, 0f);

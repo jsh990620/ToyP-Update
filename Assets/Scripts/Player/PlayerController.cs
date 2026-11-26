@@ -21,6 +21,10 @@ public class PlayerController : MonoBehaviour
     [Header("몬스터가 접근하는 동안 제자리 달리기")]
     [SerializeField] private bool runWhileApproaching = true;
 
+    [Header("플레이어 공격 효과음")]
+    [SerializeField] private AudioSource attackAudioSource;
+    [SerializeField] private AudioClip swordSlashClip;
+
     private BattleManager battleManager;
     private bool initialized;
     private bool isDead;
@@ -97,6 +101,8 @@ public class PlayerController : MonoBehaviour
     {
         if (isDead) return;
         TrySetTrigger(attackTrigger);
+        if (attackAudioSource != null && swordSlashClip != null)
+        attackAudioSource.PlayOneShot(swordSlashClip);
     }
     
     private void HandleEnemyDamaged(int damage, bool isCritical)

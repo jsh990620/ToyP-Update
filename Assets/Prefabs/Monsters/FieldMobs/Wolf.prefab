@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 5676493312831074662}
   - component: {fileID: 5939023551073238440}
   - component: {fileID: 7781394694445706023}
+  - component: {fileID: -7160449556136635124}
   m_Layer: 0
   m_Name: Wolf
   m_TagString: Untagged
@@ -391,6 +392,24 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   attackBumpDuration: 0.1
   attackBumpDistance: 0.15
+--- !u!114 &-7160449556136635124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6464158578711136361}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e83442843706c4280a6db097672425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFlash
+  targetRenderers:
+  - {fileID: 5676493312831074662}
+  normalFlashColor: {r: 1, g: 1, b: 1, a: 0.85}
+  normalFlashDuration: 0.06
+  critFlashColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+  critFlashDuration: 0.11
 --- !u!1001 &3162910884411871712
 PrefabInstance:
   m_ObjectHideFlags: 0
