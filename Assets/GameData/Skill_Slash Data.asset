@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: 4184462085654906606, guid: 93fcd6d596344f141971afa2fac8d185, type: 3}
   unlockLevel: 1
   skillType: 0
-  cooldown: 3
+  cooldown: 15
   damageMultiplier: 1.7
   hitCount: 1
   hitInterval: 1
@@ -26,6 +26,6 @@ MonoBehaviour:
   duration: 0
   vfxPrefab: {fileID: 9020601131528106578, guid: 0b41bdb38537afc458365a0b08a3ddc1, type: 3}
   vfxOffset: {x: 0, y: 0, z: 0}
-  animTriggerName: Skill_Slash
+  animTriggerName: Skill
   vfxDelay: 0.5
   castLockDuration: 1
