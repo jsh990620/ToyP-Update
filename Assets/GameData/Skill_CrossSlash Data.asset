@@ -28,4 +28,4 @@ MonoBehaviour:
   vfxOffset: {x: -2.5, y: -1, z: 0}
   animTriggerName: Skill_CrossSlash
   vfxDelay: 0.6
-  castLockDuration: 1.2
+  castLockDuration: 1.5

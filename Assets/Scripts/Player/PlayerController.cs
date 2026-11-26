@@ -5,6 +5,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class PlayerController : MonoBehaviour
 {
+    [SerializeField] private SkillManager skillManager;
     [Header("References")]
     [SerializeField] private GameManager gameManager;
     [SerializeField] private Animator spumAnimator;
@@ -30,6 +31,9 @@ public class PlayerController : MonoBehaviour
     {
         if (spumAnimator == null)
             spumAnimator = GetComponentInChildren<Animator>(true);
+
+        if (skillManager == null)
+            skillManager = FindFirstObjectByType<SkillManager>();
     }
 
     private void Start()
@@ -107,21 +111,24 @@ public class PlayerController : MonoBehaviour
     }
 
     private void HandleEnemyAttacked()
-    {
-        if (battleManager == null || isDead) return;
+{
+    if (battleManager == null || isDead) return;
 
-        if (battleManager.PlayerHp <= 0)
-        {
-            isDead = true;
-            SetRunning(false);
-            TrySetBool(idleBool, false);
-            TrySetTrigger(deathTrigger);
-        }
-        else
+    if (battleManager.PlayerHp <= 0)
+    {
+        isDead = true;
+        SetRunning(false);
+        TrySetBool(idleBool, false);
+        TrySetTrigger(deathTrigger);
+    }
+    else
+    {
+        if (skillManager == null || !skillManager.IsCastingSkill)   // 스킬 시전 중에는 피격 모션만 무시
         {
             TrySetTrigger(hitTrigger);
         }
     }
+}
 
 
     private void HandleEnemySpawned(EnemySnapshot enemy)
