@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 459a1acc7ac33cb488d961feb12ae6b7, type: 3}
+  m_Name: Skill_CrossSlash Data
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  skillId: CrossSlash_01
+  skillName: CrossSlash
+  icon: {fileID: 5066489834660777080, guid: 564033ef4a113fe419c6b39d7dcc89de, type: 3}
+  unlockLevel: 15
+  skillType: 0
+  cooldown: 3
+  damageMultiplier: 2.2
+  healRatio: 0
+  duration: 0.98
+  vfxPrefab: {fileID: 1254135883966864993, guid: 221dd7c85a03f4c4a82bc99549c0c6dc, type: 3}
+  vfxOffset: {x: -2.5, y: -1, z: 0}
+  animTriggerName: SKill_CrossSlash
