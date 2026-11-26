@@ -15,12 +15,17 @@ MonoBehaviour:
   skillId: heal_01
   skillName: Heal
   icon: {fileID: -7988450762655460869, guid: 61f2996ee7430a74bb032247882f65c2, type: 3}
-  unlockLevel: 5
+  unlockLevel: 1
   skillType: 1
   cooldown: 30
   damageMultiplier: 0
-  healRatio: 0.1
+  hitCount: 1
+  hitInterval: 0.12
+  hitDelay: 0
+  healRatio: 1
   duration: 0
   vfxPrefab: {fileID: 6143728751395701979, guid: 5b5bf07855b011b40aa29f246b85bb8b, type: 3}
   vfxOffset: {x: 0, y: 0, z: 0}
   animTriggerName: 
+  vfxDelay: 0
+  castLockDuration: 0.5

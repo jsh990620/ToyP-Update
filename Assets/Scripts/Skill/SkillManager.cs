@@ -18,10 +18,15 @@ public class SkillManager : MonoBehaviour
     [Header("스킬 슬롯")]
     public SkillSlot[] slots;
 
-    private const string CooldownSavePrefix = "SkillCooldown_";
-    private float skillLockTimer = 0f; // 스킬 시전 중 다른 스킬 및 기본 공격 대기용 타이머
+    [Header("오토 설정")]
+    public bool isAutoMode = true;
+    public event System.Action<bool> AutoModeChanged;
 
     public bool IsCastingSkill => skillLockTimer > 0f;
+
+    private const string CooldownSavePrefix = "SkillCooldown_";
+    private const string AutoModeSaveKey = "SkillAutoMode";
+    private float skillLockTimer = 0f;
 
     private void Awake()
     {
@@ -31,7 +36,10 @@ public class SkillManager : MonoBehaviour
 
     private void Start()
     {
+        isAutoMode = PlayerPrefs.GetInt(AutoModeSaveKey, 1) == 1;
         LoadCooldowns();
+        Debug.Log($"[SkillManager] 시작 시 오토 모드 상태: {(isAutoMode ? "AUTO ON" : "AUTO OFF")}");
+        AutoModeChanged?.Invoke(isAutoMode);
     }
 
     public int GetPlayerLevel()
@@ -55,7 +63,6 @@ public class SkillManager : MonoBehaviour
     {
         bool canAttack = (battleManager == null || battleManager.IsCombatActive);
 
-        // 시전 잠금 타이머 감소
         if (skillLockTimer > 0f)
         {
             skillLockTimer -= Time.deltaTime;
@@ -66,7 +73,6 @@ public class SkillManager : MonoBehaviour
             if (slots[i].data == null) continue;
             if (!IsUnlocked(i)) continue;
 
-            // 쿨타임은 잠금 중에도 정상적으로 계속 감소
             if (slots[i].currentCooldown > 0f)
             {
                 slots[i].currentCooldown -= Time.deltaTime;
@@ -74,18 +80,74 @@ public class SkillManager : MonoBehaviour
                     slots[i].currentCooldown = 0f;
             }
 
-            // 쿨타임 완료 + 전투 중 + 다른 스킬 시전 중이 아닐 때만 발동
-            if (slots[i].currentCooldown <= 0f && canAttack && skillLockTimer <= 0f)
+            if (isAutoMode && slots[i].currentCooldown <= 0f && canAttack && skillLockTimer <= 0f)
             {
-                AutoUseSkill(i);
+                UseSkill(i);
             }
         }
     }
 
-private void AutoUseSkill(int index)
+    // 오토/수동 토글 버튼에 연결할 함수
+    public void ToggleAutoMode()
+    {
+        isAutoMode = !isAutoMode;
+        PlayerPrefs.SetInt(AutoModeSaveKey, isAutoMode ? 1 : 0);
+        PlayerPrefs.Save();
+        Debug.Log($"[SkillManager] 오토 모드 전환됨 -> {(isAutoMode ? "AUTO ON (자동)" : "AUTO OFF (수동)")}");
+        AutoModeChanged?.Invoke(isAutoMode);
+    }
+
+    // 개별 스킬 아이콘 버튼(OnClick)에 연결할 함수 (index: 0, 1, 2)
+    public void TryUseSkillManual(int index)
+    {
+        Debug.Log($"[SkillManager] 수동 스킬 버튼 클릭됨 (슬롯 index: {index})");
+
+        if (isAutoMode)
+        {
+            Debug.LogWarning("[SkillManager] 수동 발동 무시됨: 현재 AUTO 모드가 켜져 있습니다.");
+            return;
+        }
+
+        if (index < 0 || index >= slots.Length || slots[index].data == null)
+        {
+            Debug.LogWarning($"[SkillManager] 잘못된 슬롯 인덱스 또는 SkillData 누락 (index: {index})");
+            return;
+        }
+
+        if (!IsUnlocked(index))
+        {
+            Debug.LogWarning($"[SkillManager] 잠긴 스킬입니다. (현재 Lv.{GetPlayerLevel()} / 필요 Lv.{slots[index].data.unlockLevel})");
+            return;
+        }
+
+        bool canAttack = (battleManager == null || battleManager.IsCombatActive);
+        if (!canAttack)
+        {
+            Debug.LogWarning("[SkillManager] 전투 중이 아니어서 스킬을 사용할 수 없습니다.");
+            return;
+        }
+
+        if (slots[index].currentCooldown > 0f)
+        {
+            Debug.LogWarning($"[SkillManager] 쿨타임 중입니다. (남은 시간: {slots[index].currentCooldown:F1}초)");
+            return;
+        }
+
+        if (skillLockTimer > 0f)
+        {
+            Debug.LogWarning($"[SkillManager] 다른 스킬 시전 모션 중입니다. (대기: {skillLockTimer:F2}초)");
+            return;
+        }
+
+        Debug.Log($"[SkillManager] 수동 스킬 발동 성공! -> {slots[index].data.name}");
+        UseSkill(index);
+    }
+
+    private void UseSkill(int index)
     {
         SkillData skill = slots[index].data;
         slots[index].currentCooldown = skill.cooldown;
+        Debug.Log($"[SkillManager] 스킬 시전: {skill.name} (모드: {(isAutoMode ? "자동" : "수동")}, 쿨타임: {skill.cooldown}초)");
 
         if (skill.skillType == SkillType.SingleAttack)
         {

@@ -26,6 +26,6 @@ MonoBehaviour:
   duration: 0
   vfxPrefab: {fileID: 9020601131528106578, guid: 0b41bdb38537afc458365a0b08a3ddc1, type: 3}
   vfxOffset: {x: 0, y: 0, z: 0}
-  animTriggerName: Skill
+  animTriggerName: Skill_Slash
   vfxDelay: 0.5
   castLockDuration: 1
