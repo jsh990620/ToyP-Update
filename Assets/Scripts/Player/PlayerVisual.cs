@@ -23,24 +23,16 @@ public class PlayerVisual : MonoBehaviour
     private SPUMEquipmentVisual helmet;
     private SPUMEquipmentVisual shoulders;
     private SPUMEquipmentVisual cape;
-    private Sprite baseShield, baseCape;
-    private Sprite baseWeapon, baseHelmet, baseBody, baseLeftArm, baseRightArm;
+    [Header("장비 해제 시 표시할 기본 몸통과 팔 (장비 전용 레이어면 None)")]
+    [SerializeField] private Sprite unequippedBody;
+    [SerializeField] private Sprite unequippedLeftArm;
+    [SerializeField] private Sprite unequippedRightArm;
 
     public void InitializeEquipment(EquipmentManager manager)
     {
-        if (equipment == null)
-        {
-            baseShield = shieldRenderer != null ? shieldRenderer.sprite : null;
-            baseCape = capeRenderer != null ? capeRenderer.sprite : null;
-            baseWeapon = weaponRenderer != null ? weaponRenderer.sprite : null;
-            baseHelmet = helmetRenderer != null ? helmetRenderer.sprite : null;
-            baseBody = armorBodyRenderer != null ? armorBodyRenderer.sprite : null;
-            baseLeftArm = armorLeftArmRenderer != null ? armorLeftArmRenderer.sprite : null;
-            baseRightArm = armorRightArmRenderer != null ? armorRightArmRenderer.sprite : null;
-        }
-        else equipment.Changed -= RefreshEquipment;
-
+        if (equipment != null) equipment.Changed -= RefreshEquipment;
         equipment = manager;
+        if (equipment == null) return;
         equipment.Changed += RefreshEquipment;
         RefreshEquipment();
     }
@@ -62,11 +54,8 @@ public class PlayerVisual : MonoBehaviour
         armor = GetVisual(EquipmentSlot.Armor);
         shield = GetVisual(EquipmentSlot.Shield);
         cape = GetVisual(EquipmentSlot.Cape);
-        // 단독 장비가 없는 부위는 기존 세트 갑옷의 외형을 사용한다.
-        var helmetItem = equipment.GetEquipped(EquipmentSlot.Helmet);
-        var shoulderItem = equipment.GetEquipped(EquipmentSlot.Shoulders);
-        helmet = helmetItem == null ? armor : equipment.GetDefinition(helmetItem).visual;
-        shoulders = shoulderItem == null ? armor : equipment.GetDefinition(shoulderItem).visual;
+        helmet = GetVisual(EquipmentSlot.Helmet);
+        shoulders = GetVisual(EquipmentSlot.Shoulders);
         ApplyEquipment();
     }
 
@@ -78,16 +67,16 @@ public class PlayerVisual : MonoBehaviour
 
     private void ApplyEquipment()
     {
-        SetPart(shieldRenderer, shield != null ? shield.shieldSprite : null, baseShield);
-        SetPart(capeRenderer, cape != null ? cape.capeSprite : null, baseCape);
-        SetPart(weaponRenderer, weapon != null ? weapon.weaponSprite : null, baseWeapon);
-        SetPart(helmetRenderer, helmet != null ? helmet.helmetSprite : null, baseHelmet);
-        SetPart(armorBodyRenderer, armor != null ? armor.bodySprite : null, baseBody);
-        SetPart(armorLeftArmRenderer, shoulders != null ? shoulders.leftArmSprite : null, baseLeftArm);
-        SetPart(armorRightArmRenderer, shoulders != null ? shoulders.rightArmSprite : null, baseRightArm);
+        SetPart(shieldRenderer, shield != null ? shield.shieldSprite : null);
+        SetPart(capeRenderer, cape != null ? cape.capeSprite : null);
+        SetPart(weaponRenderer, weapon != null ? weapon.weaponSprite : null);
+        SetPart(helmetRenderer, helmet != null ? helmet.helmetSprite : null);
+        SetPart(armorBodyRenderer, armor != null ? armor.bodySprite : null, unequippedBody);
+        SetPart(armorLeftArmRenderer, shoulders != null ? shoulders.leftArmSprite : null, unequippedLeftArm);
+        SetPart(armorRightArmRenderer, shoulders != null ? shoulders.rightArmSprite : null, unequippedRightArm);
     }
 
-    private static void SetPart(SpriteRenderer part, Sprite sprite, Sprite original)
+    private static void SetPart(SpriteRenderer part, Sprite sprite, Sprite original = null)
     {
         Sprite desired = sprite != null ? sprite : original;
         if (part != null && part.sprite != desired) part.sprite = desired;
