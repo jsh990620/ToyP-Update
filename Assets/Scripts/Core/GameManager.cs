@@ -71,7 +71,7 @@ public class GameManager : MonoBehaviour
         Upgrades = new UpgradeManager(Data, Currency);
         Stats = new PlayerStatsService(Data, Equipment, Upgrades);
         Stages = new StageManager(Data, monsterCatalog);
-        IdleRewards = new IdleRewardManager(Data, Currency);
+        IdleRewards = new IdleRewardManager(Data, Currency, monsterCatalog);
 
         // 이어하기만 이전 저장 시점부터의 오프라인 보상을 지급한다.
         if (!isNewGame)

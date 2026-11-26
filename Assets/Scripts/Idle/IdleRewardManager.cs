@@ -2,33 +2,57 @@ using System;
 
 public class IdleRewardManager
 {
-    private const long MaxOfflineSeconds = 12 * 60 * 60;
+    private const long SecondsPerHour = 3600L;
+    private const long MaxOfflineSeconds = 12L * SecondsPerHour;
+    private const int OfflineRewardPercent = 60;
+
     private readonly GameData data;
     private readonly CurrencyManager currency;
+    private readonly MonsterCatalog monsterCatalog;
 
-    public IdleRewardManager(GameData data, CurrencyManager currency)
+    public IdleRewardManager(
+        GameData data,
+        CurrencyManager currency,
+        MonsterCatalog monsterCatalog)
     {
         this.data = data;
         this.currency = currency;
+        this.monsterCatalog = monsterCatalog;
     }
 
-    // 마지막 저장 시각 기준으로 1회만 지급. 서버 검증은 없는 로컬 MVP 방식.
     public long ClaimOfflineGold()
     {
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        if (data.lastSavedUnixSeconds <= 0)
+        long lastSaved = data.lastSavedUnixSeconds;
+
+        // 첫 실행이면 보상을 계산할 기준 시각만 기록한다.
+        if (lastSaved <= 0)
         {
             data.lastSavedUnixSeconds = now;
             return 0;
         }
 
-        long seconds = Math.Min(MaxOfflineSeconds,
-            Math.Max(0L, now - data.lastSavedUnixSeconds));
-        long goldPerSecond = Math.Max(1, data.currentStage);
-        long reward = seconds * goldPerSecond;
+        if (now <= lastSaved)
+            return 0;
 
-        if (reward > 0) currency.AddGold(reward);
-        data.lastSavedUnixSeconds = now; // 중복 지급 방지
+        // 전투에서 사용하는 것과 같은 규칙으로 현재 스테이지 데이터를 가져온다.
+        StageDefinition stage = monsterCatalog.GetStageDefinition(data.currentStage);
+        if (stage == null)
+            return 0;
+
+        long offlineSeconds = Math.Min(now - lastSaved, MaxOfflineSeconds);
+        long onlineGoldPerHour = Math.Max(0, stage.onlineGoldPerHour);
+
+        // 정수 나눗셈은 마지막에 한 번만 해서 짧은 접속 종료 시간도 반영한다.
+        long reward = offlineSeconds * onlineGoldPerHour * OfflineRewardPercent
+                    / (SecondsPerHour * 100L);
+
+        // 골드 변경 이벤트가 발생하기 전에 이번 보상 구간을 정산 처리한다.
+        data.lastSavedUnixSeconds = now;
+
+        if (reward > 0)
+            currency.AddGold(reward);
+
         return reward;
     }
 }
