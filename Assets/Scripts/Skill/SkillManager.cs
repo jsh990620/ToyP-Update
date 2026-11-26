@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class SkillManager : MonoBehaviour
@@ -18,6 +19,9 @@ public class SkillManager : MonoBehaviour
     public SkillSlot[] slots;
 
     private const string CooldownSavePrefix = "SkillCooldown_";
+    private float skillLockTimer = 0f; // 스킬 시전 중 다른 스킬 및 기본 공격 대기용 타이머
+
+    public bool IsCastingSkill => skillLockTimer > 0f;
 
     private void Awake()
     {
@@ -51,11 +55,18 @@ public class SkillManager : MonoBehaviour
     {
         bool canAttack = (battleManager == null || battleManager.IsCombatActive);
 
+        // 시전 잠금 타이머 감소
+        if (skillLockTimer > 0f)
+        {
+            skillLockTimer -= Time.deltaTime;
+        }
+
         for (int i = 0; i < slots.Length; i++)
         {
             if (slots[i].data == null) continue;
             if (!IsUnlocked(i)) continue;
 
+            // 쿨타임은 잠금 중에도 정상적으로 계속 감소
             if (slots[i].currentCooldown > 0f)
             {
                 slots[i].currentCooldown -= Time.deltaTime;
@@ -63,32 +74,52 @@ public class SkillManager : MonoBehaviour
                     slots[i].currentCooldown = 0f;
             }
 
-            if (slots[i].currentCooldown <= 0f && canAttack)
+            // 쿨타임 완료 + 전투 중 + 다른 스킬 시전 중이 아닐 때만 발동
+            if (slots[i].currentCooldown <= 0f && canAttack && skillLockTimer <= 0f)
             {
                 AutoUseSkill(i);
             }
         }
     }
 
-    private void AutoUseSkill(int index)
+private void AutoUseSkill(int index)
     {
         SkillData skill = slots[index].data;
         slots[index].currentCooldown = skill.cooldown;
 
         if (skill.skillType == SkillType.SingleAttack)
         {
-            if (battleManager != null)
-            {
-                int dmg = Mathf.RoundToInt(battleManager.CurrentAttack * skill.damageMultiplier);
-                battleManager.ApplySkillDamage(dmg);
-            }
+            float multiHitTime = skill.hitDelay + Mathf.Max(0, skill.hitCount - 1) * skill.hitInterval;
+            skillLockTimer = Mathf.Max(skill.castLockDuration, multiHitTime);
+
+            StartCoroutine(MultiHitRoutine(skill));
         }
         else if (skill.skillType == SkillType.Heal)
         {
+            skillLockTimer = Mathf.Max(0f, skill.castLockDuration);
+
             if (battleManager != null)
             {
                 battleManager.HealPlayer(skill.healRatio);
             }
+        }
+
+        if (skill.vfxPrefab != null && playerTransform != null)
+        {
+            StartCoroutine(SpawnVfxRoutine(skill));
+        }
+
+        if (!string.IsNullOrEmpty(skill.animTriggerName) && playerAnimator != null)
+        {
+            playerAnimator.SetTrigger(skill.animTriggerName);
+        }
+    }
+
+    private IEnumerator SpawnVfxRoutine(SkillData skill)
+    {
+        if (skill.vfxDelay > 0f)
+        {
+            yield return new WaitForSeconds(skill.vfxDelay);
         }
 
         if (skill.vfxPrefab != null && playerTransform != null)
@@ -101,14 +132,33 @@ public class SkillManager : MonoBehaviour
                 Destroy(vfx, skill.duration);
             }
         }
+    }
 
-        if (!string.IsNullOrEmpty(skill.animTriggerName) && playerAnimator != null)
+    private IEnumerator MultiHitRoutine(SkillData skill)
+    {
+        if (skill.hitDelay > 0f)
         {
-            playerAnimator.SetTrigger(skill.animTriggerName);
+            yield return new WaitForSeconds(skill.hitDelay);
+        }
+
+        int count = Mathf.Max(1, skill.hitCount);
+        bool playBasicAttackMotion = (count == 1 && string.IsNullOrEmpty(skill.animTriggerName));
+
+        for (int i = 0; i < count; i++)
+        {
+            if (battleManager != null && battleManager.IsCombatActive)
+            {
+                int dmg = Mathf.RoundToInt(battleManager.CurrentAttack * skill.damageMultiplier);
+                battleManager.ApplySkillDamage(dmg, playBasicAttackMotion);
+            }
+
+            if (i < count - 1 && skill.hitInterval > 0f)
+            {
+                yield return new WaitForSeconds(skill.hitInterval);
+            }
         }
     }
 
-    // 끄기 직전 남은 쿨타임 저장
     public void SaveCooldowns()
     {
         if (slots == null) return;
@@ -123,7 +173,6 @@ public class SkillManager : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    // 게임 시작(Continue) 시 저장된 쿨타임 불러오기
     public void LoadCooldowns()
     {
         if (slots == null) return;
@@ -141,7 +190,6 @@ public class SkillManager : MonoBehaviour
         }
     }
 
-    // 새 게임(New Start) 버튼을 누를 때 쿨타임 기록 초기화용
     public void ResetSavedCooldowns()
     {
         if (slots == null) return;
@@ -162,7 +210,6 @@ public class SkillManager : MonoBehaviour
         return CooldownSavePrefix + id;
     }
 
-    // 에디터 Play 종료, PC 창 닫기, 모바일 백그라운드 전환 시 모두 자동 저장
     private void OnApplicationQuit()
     {
         SaveCooldowns();

@@ -8,6 +8,7 @@ public class BattleManager : MonoBehaviour
     [SerializeField, Min(0.1f)] private float enemyAttackInterval = 1.5f;
     [SerializeField, Min(0f)] private float respawnDelay = 0.65f;
     [SerializeField] private BackgroundManager backgroundManager;
+    [SerializeField] private SkillManager skillManager;
 
     private PlayerStatsService stats;
     private StageManager stages;
@@ -52,6 +53,8 @@ public class BattleManager : MonoBehaviour
 
         if (backgroundManager == null)
             backgroundManager = FindFirstObjectByType<BackgroundManager>();
+        if (skillManager == null)
+            skillManager = FindFirstObjectByType<SkillManager>();
 
         playerHp = stats.Current.MaxHp;
         playerTimer = 0f;
@@ -66,11 +69,16 @@ public class BattleManager : MonoBehaviour
     {
         if (!initialized || waitingForRespawn || !combatActive) return;
 
-        playerTimer += Time.deltaTime;
+        bool isCastingSkill = (skillManager != null && skillManager.IsCastingSkill);
+
+        if (!isCastingSkill)
+        {
+            playerTimer += Time.deltaTime;
+        }
         enemyTimer += Time.deltaTime;
 
         float effectiveAttackInterval = GetPlayerAttackInterval();
-        if (playerTimer >= effectiveAttackInterval)
+        if (!isCastingSkill && playerTimer >= effectiveAttackInterval)
         {
             playerTimer -= effectiveAttackInterval;
             PlayerAttack();
@@ -90,17 +98,14 @@ public class BattleManager : MonoBehaviour
         ApplyDamageToEnemy(finalDamage, isCritical);
     }
 
-    public void ApplySkillDamage(int rawDamage)
+    public void ApplySkillDamage(int rawDamage, bool triggerAttackEvent = true)
     {
         if (!initialized || waitingForRespawn || !combatActive || enemy == null) return;
-        ApplyDamageToEnemy(rawDamage);
+        ApplyDamageToEnemy(rawDamage, false, triggerAttackEvent);
     }
 
-    // SkillManager에서 현재 플레이어 공격력을 읽어갈 수 있도록 공개
-    // 이름 중복을 피하기 위해 CurrentAttack으로 변경
     public int CurrentAttack => stats != null ? stats.Current.Attack : 1;
 
-    // 회복 스킬 발동 시 최대 체력의 비율만큼 플레이어 체력 회복
     public void HealPlayer(float healRatio)
     {
         if (!initialized || waitingForRespawn || stats == null) return;
@@ -110,14 +115,17 @@ public class BattleManager : MonoBehaviour
         Changed?.Invoke();
     }
 
-    private void ApplyDamageToEnemy(int rawDamage, bool isCritical = false)
+    private void ApplyDamageToEnemy(int rawDamage, bool isCritical = false, bool triggerAttackEvent = true)
     {
         if (enemy == null) return;
 
         int dealtDamage = Mathf.Max(1, rawDamage - enemy.Defense);
         enemyHp = Mathf.Max(0, enemyHp - Mathf.Max(1, rawDamage - enemy.Defense));
 
-        PlayerAttacked?.Invoke();
+        if (triggerAttackEvent)
+        {
+            PlayerAttacked?.Invoke();
+        }
         EnemyDamaged?.Invoke(dealtDamage, isCritical);
         Changed?.Invoke();
 
