@@ -16,4 +16,4 @@ MonoBehaviour:
   killsToUnlockBoss: 1
   normalMonsters:
   - {fileID: 11400000, guid: 810173b8d692bfb47b0a6b8935ee7326, type: 2}
-  bossMonster: {fileID: 11400000, guid: e24b332d125ab70449e9f99407d9d64b, type: 2}
+  bossMonster: {fileID: 11400000, guid: b25890a52d1b4694fab0b45a8f5de68d, type: 2}

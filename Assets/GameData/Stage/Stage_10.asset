@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a1226f4dc6164489441980382fab49, type: 3}
+  m_Name: Stage_10
+  m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
+  stageNumber: 1
+  killsToUnlockBoss: 1
+  normalMonsters:
+  - {fileID: 11400000, guid: fafff0396a8b8104a8a369f075582aa4, type: 2}
+  bossMonster: {fileID: 11400000, guid: 277bd0ae0ca2a5844b7dc96280fc3cf0, type: 2}
