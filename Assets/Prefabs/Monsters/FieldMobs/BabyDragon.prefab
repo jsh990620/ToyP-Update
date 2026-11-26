@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 54066025863238806}
   - component: {fileID: 4636657616112498571}
   - component: {fileID: -3899632162573540287}
+  - component: {fileID: 3763723983735046481}
   m_Layer: 0
   m_Name: BabyDragon
   m_TagString: Untagged
@@ -391,6 +392,24 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   attackBumpDuration: 0.1
   attackBumpDistance: 0.15
+--- !u!114 &3763723983735046481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6117725499651925946}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e83442843706c4280a6db097672425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFlash
+  targetRenderers:
+  - {fileID: 54066025863238806}
+  normalFlashColor: {r: 1, g: 1, b: 1, a: 0.85}
+  normalFlashDuration: 0.06
+  critFlashColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+  critFlashDuration: 0.11
 --- !u!1001 &466440400654859492
 PrefabInstance:
   m_ObjectHideFlags: 0

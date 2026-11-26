@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 6781562121098103031}
   - component: {fileID: 6262322513628641710}
   - component: {fileID: -3159360895885444918}
+  - component: {fileID: -427280055965762963}
   m_Layer: 0
   m_Name: HornWorm
   m_TagString: Untagged
@@ -391,6 +392,24 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   attackBumpDuration: 0.1
   attackBumpDistance: 0.15
+--- !u!114 &-427280055965762963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3111358148330753320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e83442843706c4280a6db097672425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFlash
+  targetRenderers:
+  - {fileID: 6781562121098103031}
+  normalFlashColor: {r: 1, g: 1, b: 1, a: 0.85}
+  normalFlashDuration: 0.06
+  critFlashColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+  critFlashDuration: 0.11
 --- !u!1001 &1470400407184142641
 PrefabInstance:
   m_ObjectHideFlags: 0
