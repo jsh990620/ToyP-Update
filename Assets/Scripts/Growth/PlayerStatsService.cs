@@ -22,7 +22,7 @@ public struct PlayerStats
 public class PlayerStatsService
 {
     // 1. 기본값 및 강화당 상승량 상수 추가
-    public const int AttackGainPerUpgrade = 3;
+    public const int AttackGainPerUpgrade = 3000;
     public const int HpGainPerUpgrade = 20;
     public const float BaseAttackSpeed = 1f;
     public const float AttackSpeedGainPerUpgrade = 0.05f;
