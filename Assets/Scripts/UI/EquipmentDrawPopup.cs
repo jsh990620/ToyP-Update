@@ -26,6 +26,11 @@ public class EquipmentDrawPopup : MonoBehaviour
     [SerializeField] private AudioClip rareSound;
     [SerializeField] private AudioClip epicSound;
 
+    [Header("연출 중 클릭을 받는 투명 버튼")]
+    [SerializeField] private GameObject skipClickArea;
+
+    private bool skipRequested;
+    private bool openingSoundPlaying;
     private const float OpenTime = 1.5f;
     private Action equipAction;
 
@@ -34,6 +39,9 @@ public class EquipmentDrawPopup : MonoBehaviour
     {
         gameObject.SetActive(true);
         StopAllCoroutines();
+        skipRequested = false;
+        openingSoundPlaying = false;
+        if (skipClickArea) skipClickArea.SetActive(true);
         equipAction = onEquip;
         chestImage.sprite = closedChest;
         chestImage.rectTransform.localRotation = Quaternion.identity;
@@ -48,6 +56,13 @@ public class EquipmentDrawPopup : MonoBehaviour
         StartCoroutine(PlayReveal(rarity, gradeColor));
     }
 
+    public void SkipOpening()
+    {
+        if (!gameObject.activeInHierarchy || resultCard.activeSelf || skipRequested) return;
+        skipRequested = true;
+        if (openingSoundPlaying && revealAudio) revealAudio.Stop();
+    }
+
     private void PlayClip(AudioClip clip)
     {
         if (revealAudio && clip) revealAudio.PlayOneShot(clip);
@@ -56,8 +71,9 @@ public class EquipmentDrawPopup : MonoBehaviour
     private IEnumerator PlayReveal(EquipmentRarity rarity, Color color)
     {
         float started = Time.unscaledTime;
+        openingSoundPlaying = chestDrawSound != null;
         PlayClip(chestDrawSound);
-        while (Time.unscaledTime - started < OpenTime)
+        while (!skipRequested && Time.unscaledTime - started < OpenTime)
         {
             float progress = (Time.unscaledTime - started) / OpenTime;
             float strength = Mathf.Sin(progress * Mathf.PI);
@@ -68,6 +84,7 @@ public class EquipmentDrawPopup : MonoBehaviour
 
         chestImage.rectTransform.localRotation = Quaternion.identity;
         chestImage.sprite = openChest;
+        openingSoundPlaying = false;
         AudioClip reward = commonSound;
         float scale = .78f;
         float alpha = .36f;
@@ -94,13 +111,14 @@ public class EquipmentDrawPopup : MonoBehaviour
         itemIcon.gameObject.SetActive(itemIcon.sprite != null);
         float opened = Time.unscaledTime;
         const float riseTime = .38f;
-        while (Time.unscaledTime - opened < riseTime)
+        while (!skipRequested && Time.unscaledTime - opened < riseTime)
         {
             float p = Mathf.SmoothStep(0, 1, (Time.unscaledTime - opened) / riseTime);
             rect.anchoredPosition = Vector2.Lerp(from, to, p);
             yield return null;
         }
         rect.anchoredPosition = to;
+        if (skipClickArea) skipClickArea.SetActive(false);
         resultCard.SetActive(true);
     }
 
@@ -111,7 +129,7 @@ public class EquipmentDrawPopup : MonoBehaviour
         float started = Time.unscaledTime;
         float peakTime = rarity == EquipmentRarity.Epic ? .22f : .18f;
         const float duration = .68f;
-        while (Time.unscaledTime - started < duration)
+        while (!skipRequested && Time.unscaledTime - started < duration)
         {
             float t = Time.unscaledTime - started;
             float power = t < peakTime
