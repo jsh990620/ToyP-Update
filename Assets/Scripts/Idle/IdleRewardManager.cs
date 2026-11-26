@@ -44,8 +44,12 @@ public class IdleRewardManager
         long onlineGoldPerHour = Math.Max(0, stage.onlineGoldPerHour);
 
         // 정수 나눗셈은 마지막에 한 번만 해서 짧은 접속 종료 시간도 반영한다.
-        long reward = offlineSeconds * onlineGoldPerHour * OfflineRewardPercent
-                    / (SecondsPerHour * 100L);
+        // 약 3.5조(3.5 × 10^12)를 넘어가면 오버플로우
+        // long reward = offlineSeconds * onlineGoldPerHour * OfflineRewardPercent / (SecondsPerHour * 100L);
+
+        // 오버플로우를 방지하는 안전한 연산 방식
+        double ratio = (double)offlineSeconds / SecondsPerHour;
+        long reward = (long)(onlineGoldPerHour * ratio * (OfflineRewardPercent / 100.0));
 
         // 골드 변경 이벤트가 발생하기 전에 이번 보상 구간을 정산 처리한다.
         data.lastSavedUnixSeconds = now;

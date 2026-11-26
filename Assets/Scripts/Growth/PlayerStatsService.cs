@@ -22,12 +22,14 @@ public struct PlayerStats
 public class PlayerStatsService
 {
     // 1. 기본값 및 강화당 상승량 상수 추가
-    public const int AttackGainPerUpgrade = 3000;
+    public const int AttackGainPerUpgrade = 2;
     public const int HpGainPerUpgrade = 20;
+
     public const float BaseAttackSpeed = 1f;
-    public const float AttackSpeedGainPerUpgrade = 0.05f;
+    public const float AttackSpeedGainPerUpgrade = 0.02f;
+    public const float MaxAttackSpeed = 5f;
     
-    public const float BaseCritChance = 100f;             // 예: 기본 5%
+    public const float BaseCritChance = 5f;             // 예: 기본 5%
     public const float CritChanceGainPerUpgrade = 0.1f;   // 예: 강화당 +1%
     public const float MaxCritChance = 100f;            // 치명타확률 상한선
     
@@ -49,7 +51,7 @@ public class PlayerStatsService
     private void Recalculate()
     {
         int attack = 10 + (data.level - 1) * 2 + data.attackUpgradeLevel * AttackGainPerUpgrade;
-        int maxHp = 100 + (data.level - 1) * 12 + data.hpUpgradeLevel * HpGainPerUpgrade;
+        int maxHp = 100 + (data.level - 1) * 18 + data.hpUpgradeLevel * HpGainPerUpgrade;
 
         foreach (EquipmentInstance item in data.inventory)
         {
@@ -68,6 +70,7 @@ public class PlayerStatsService
             + Math.Max(0, data.critDamageUpgradeLevel) * CritDamageGainPerUpgrade;
         
         
+        attackSpeed = Math.Clamp(attackSpeed, 0f, MaxAttackSpeed);
         critChance = Math.Clamp(critChance, 0, MaxCritChance);
 
         Current = new PlayerStats(attack, maxHp, attackSpeed, critChance, critDamage);

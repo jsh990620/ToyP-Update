@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9a1226f4dc6164489441980382fab49, type: 3}
   m_Name: Stage_7
   m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
-  stageNumber: 1
-  killsToUnlockBoss: 1
+  onlineGoldPerHour: 11565
+  stageNumber: 7
+  killsToUnlockBoss: 8
   normalMonsters:
-  - {fileID: 11400000, guid: 119343d17ce3ced498580f499f5cb777, type: 2}
-  bossMonster: {fileID: 11400000, guid: a1820c2ff23c6fa4bbe143071d96f70c, type: 2}
+  - {fileID: 11400000, guid: 810173b8d692bfb47b0a6b8935ee7326, type: 2}
+  - {fileID: 11400000, guid: e24b332d125ab70449e9f99407d9d64b, type: 2}
+  bossMonster: {fileID: 11400000, guid: 04266dcb7700fab458f07aae3967ca3d, type: 2}
