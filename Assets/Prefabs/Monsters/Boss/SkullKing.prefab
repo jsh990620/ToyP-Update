@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6140296304768107060}
   - component: {fileID: 7055793997759251581}
   - component: {fileID: 4817184829275215245}
+  - component: {fileID: 5708023848456539908}
   m_Layer: 0
   m_Name: SkullKing
   m_TagString: Untagged
@@ -135,6 +136,24 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   attackBumpDuration: 0.1
   attackBumpDistance: 0.15
+--- !u!114 &5708023848456539908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1304954531525781758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e83442843706c4280a6db097672425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFlash
+  targetRenderers:
+  - {fileID: 6140296304768107060}
+  normalFlashColor: {r: 1, g: 1, b: 1, a: 0.85}
+  normalFlashDuration: 0.06
+  critFlashColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+  critFlashDuration: 0.11
 --- !u!1 &2594604195727034347
 GameObject:
   m_ObjectHideFlags: 0

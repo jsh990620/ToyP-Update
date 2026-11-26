@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1559341514673256666}
   - component: {fileID: 9011063915715355431}
   - component: {fileID: 721229921898247160}
+  - component: {fileID: -3584165408178394191}
   m_Layer: 0
   m_Name: Bat
   m_TagString: Untagged
@@ -135,6 +136,24 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   attackBumpDuration: 0.1
   attackBumpDistance: 0.15
+--- !u!114 &-3584165408178394191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3187362315454216073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e83442843706c4280a6db097672425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFlash
+  targetRenderers:
+  - {fileID: 1559341514673256666}
+  normalFlashColor: {r: 1, g: 1, b: 1, a: 0.85}
+  normalFlashDuration: 0.06
+  critFlashColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+  critFlashDuration: 0.11
 --- !u!1 &3362271045615074673
 GameObject:
   m_ObjectHideFlags: 0
