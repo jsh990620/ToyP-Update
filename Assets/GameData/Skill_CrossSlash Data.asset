@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Skill_CrossSlash Data
   m_EditorClassIdentifier: Assembly-CSharp::SkillData
   skillId: CrossSlash_01
-  skillName: CrossSlash
+  skillName: "\uC2ED\uC790\uBCA0\uAE30"
   icon: {fileID: 5066489834660777080, guid: 564033ef4a113fe419c6b39d7dcc89de, type: 3}
-  unlockLevel: 1
+  unlockLevel: 15
   skillType: 0
   cooldown: 30
   damageMultiplier: 1.1
