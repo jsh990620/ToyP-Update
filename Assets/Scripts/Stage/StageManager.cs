@@ -9,6 +9,7 @@ public class EnemySnapshot
     public string Name;
     public int MaxHp;
     public int Attack;
+    public int Defense = 0;
     public long GoldReward;
     public int ExpReward;
     public int LampReward;

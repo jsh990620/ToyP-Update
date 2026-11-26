@@ -15,10 +15,10 @@ MonoBehaviour:
   id: 
   displayName: "\uB4DC\uB798\uACE4"
   prefab: {fileID: 747312579773894948, guid: 9ac055541ce6cbf49963afe2eff5594a, type: 3}
-  maxHp: 50
-  attack: 10
+  maxHp: 450
+  attack: 18
   defense: 0
-  goldReward: 200
-  expReward: 5
-  lampDropChance: 0.25
-  lampReward: 1
+  goldReward: 100
+  expReward: 150
+  lampDropChance: 1
+  lampReward: 3

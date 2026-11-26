@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
   id: 
   displayName: "\uC6B0\uB450\uBA38\uB9AC \uB291\uB300"
-  prefab: {fileID: 6464158578711136361, guid: 6dd6d62e9d040414c92e46fda3cb2304, type: 3}
+  prefab: {fileID: 6464158578711136361, guid: 44a912371f4468d4ca64e13c72ea0cb0, type: 3}
   maxHp: 450
   attack: 18
   defense: 0
