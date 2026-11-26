@@ -19,15 +19,36 @@ public class BackgroundScroller : MonoBehaviour
     // 예전 코드 호환용(인스펙터 값 유지). 지금은 사용하지 않음.
     public float width = 20.48f;
 
+    [Tooltip("배경 끝에서 암전을 시작할 여유 거리 (부모 좌표 단위)")]
+    [SerializeField, Min(0f)] private float endMargin = 2f;
+    private BackgroundManager manager;
+    private bool hasStartPosition;
+    private SpriteRenderer[] tiles;
+    private Camera viewCamera;
+
+    public void BindManager(BackgroundManager owner) => manager = owner;
+
+    public void Rewind()
+    {
+        if (!hasStartPosition) return;
+        var pos = transform.localPosition;
+        pos.x = startPos.x;
+        transform.localPosition = pos;
+    }
+
     private Vector3 startPos;
     private BattleManager battleManager;
     private bool isScrolling;
     private float effectiveLoopDistance;
+    private bool hasAutomaticTiles;
 
     private void Awake()
     {
         startPos = transform.localPosition;
+        hasStartPosition = true;
         SetupSingleSpriteLoop();
+        tiles = GetComponentsInChildren<SpriteRenderer>(true);
+        viewCamera = Camera.main;
     }
 
     private void SetupSingleSpriteLoop()
@@ -45,7 +66,7 @@ public class BackgroundScroller : MonoBehaviour
             SpriteRenderer sr = renderers[0];
             if (sr.sprite == null) return;
 
-            float rawSpriteWidth = sr.sprite.bounds.size.x;
+            float rawSpriteWidth = sr.drawMode == SpriteDrawMode.Simple ? sr.sprite.bounds.size.x : sr.size.x;
             if (rawSpriteWidth <= 0.01f) return;
 
             bool isOnRoot = (sr.transform == transform);
@@ -72,6 +93,7 @@ public class BackgroundScroller : MonoBehaviour
 
             // 실제 이동(transform.localPosition)은 부모 기준이므로 transform.localScale.x 반영
             effectiveLoopDistance = widthInThisLocal * Mathf.Abs(transform.localScale.x);
+            hasAutomaticTiles = effectiveLoopDistance > 0.0001f;
         }
         // 2) 수동으로 2장을 이미 이어 붙여둔 경우: 두 이미지 간격만큼 자동 루프
         else if (renderers.Length == 2)
@@ -104,6 +126,8 @@ public class BackgroundScroller : MonoBehaviour
 
         SpriteRenderer cloneSr = clone.AddComponent<SpriteRenderer>();
         cloneSr.sprite = source.sprite;
+        cloneSr.drawMode = source.drawMode;
+        cloneSr.size = source.size;
         cloneSr.color = source.color;
         cloneSr.sharedMaterial = source.sharedMaterial;
         cloneSr.sortingLayerID = source.sortingLayerID;
@@ -193,22 +217,56 @@ public class BackgroundScroller : MonoBehaviour
 
     private void Update()
     {
-        if (!isScrolling) return;
-
-        transform.localPosition +=
-            Vector3.right * scrollSpeed * Time.deltaTime;
-
-        float movedDistance =
-            transform.localPosition.x - startPos.x;
-
-        if (effectiveLoopDistance > 0f &&
-            movedDistance >= effectiveLoopDistance)
+        if (!isScrolling || (manager && manager.IsTransitioning)) return;
+        float step = scrollSpeed * Time.deltaTime;
+        if (step == 0f) return;
+        if (hasAutomaticTiles)
         {
-            Vector3 pos = transform.localPosition;
-            pos.x = startPos.x +
-                Mathf.Repeat(movedDistance, effectiveLoopDistance);
-
+            // 좌우 복제본이 있으므로 타일 중심에서 반 폭 이내로 유지한다.
+            var pos = transform.localPosition;
+            float halfWidth = effectiveLoopDistance * 0.5f;
+            float offset = pos.x - startPos.x + step;
+            pos.x = startPos.x + Mathf.Repeat(offset + halfWidth, effectiveLoopDistance) - halfWidth;
             transform.localPosition = pos;
+            return;
         }
+        if (!manager)
+        {
+            // 단독 사용 중인 배경은 기존 타일 반복 방식 유지
+            var pos = transform.localPosition;
+            pos.x += step;
+            if (effectiveLoopDistance > 0f && pos.x - startPos.x >= effectiveLoopDistance)
+                pos.x = startPos.x + Mathf.Repeat(pos.x - startPos.x, effectiveLoopDistance);
+            transform.localPosition = pos;
+            return;
+        }
+
+        float distance = Mathf.Abs(transform.localPosition.x - startPos.x);
+        float limit = effectiveLoopDistance > 0f ? effectiveLoopDistance : float.PositiveInfinity;
+        // 실제 그림 가장자리가 카메라에 먼저 닿으면 그 거리를 사용한다.
+        if (viewCamera && viewCamera.orthographic && tiles.Length > 0)
+        {
+            float left = float.PositiveInfinity, right = float.NegativeInfinity;
+            foreach (var tile in tiles)
+            {
+                if (!tile || !tile.enabled || !tile.gameObject.activeInHierarchy || !tile.sprite) continue;
+                left = Mathf.Min(left, tile.bounds.min.x);
+                right = Mathf.Max(right, tile.bounds.max.x);
+            }
+            float axis = transform.parent ? transform.parent.TransformVector(Vector3.right).x : 1f;
+            if (left <= right && Mathf.Abs(axis) > 0.0001f)
+            {
+                float halfView = viewCamera.orthographicSize * viewCamera.aspect;
+                float center = viewCamera.transform.position.x;
+                float remaining = step * axis > 0 ? center - halfView - left : right - center - halfView;
+                limit = Mathf.Min(limit, distance + remaining / Mathf.Abs(axis));
+            }
+        }
+
+        if (limit <= 0.001f) return;
+        float threshold = limit - Mathf.Min(endMargin, limit * 0.5f);
+        float advance = Mathf.Clamp(threshold - distance, 0f, Mathf.Abs(step));
+        transform.localPosition += Vector3.right * (Mathf.Sign(step) * advance);
+        if (distance + Mathf.Abs(step) >= threshold) manager.RequestLoop(this);
     }
 }

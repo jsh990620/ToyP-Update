@@ -4179,6 +4179,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 821872905}
   m_CullTransparentMesh: 1
+--- !u!114 &868052227 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2664434030329526028, guid: 449490c43abb32d4fbd9daf1957b0470, type: 3}
+  m_PrefabInstance: {fileID: 730261651}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b9f99d0f0ca01f4abd64a93e93c6f7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerVisual
 --- !u!1 &890319434
 GameObject:
   m_ObjectHideFlags: 0
@@ -4573,7 +4584,7 @@ MonoBehaviour:
   monsterCatalog: {fileID: 11400000, guid: 7a669485126e2df40acdd1eb8af9de58, type: 2}
   battleManager: {fileID: 88273645}
   gameUI: {fileID: 1778549435}
-  playerVisual: {fileID: 0}
+  playerVisual: {fileID: 868052227}
   gameRoot: {fileID: 1855292425}
   gamePanel: {fileID: 1963054512}
 --- !u!4 &945793740
@@ -7762,6 +7773,22 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1320574842277183840, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3193359103825192270, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3193359103825192270, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3193359103825192270, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3193359103825192270, guid: 8e5359a4b2738264ab43fa493ca0658c, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
