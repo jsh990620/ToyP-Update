@@ -212,7 +212,7 @@ public class EquipmentPanelUI : MonoBehaviour
             pickerCells[i].gameObject.SetActive(false);
         string title = Names[wornIndex] + " 교체";
         if (pickerTitle)
-            pickerTitle.text = count == 0 && !pickerEmptyText ? title + " · 보유 장비 없음" : title;
+            pickerTitle.text = count == 0 && !pickerEmptyText ? title + "\n보유 장비 없음" : title;
         if (pickerEmptyText)
         {
             pickerEmptyText.text = "보유 중인 " + Names[wornIndex] + " 장비가 없습니다.";

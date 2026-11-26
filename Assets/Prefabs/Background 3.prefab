@@ -142,3 +142,4 @@ MonoBehaviour:
   autoTileSingleSprite: 1
   fallbackCloneCount: 2
   width: 20.48
+  endMargin: 2

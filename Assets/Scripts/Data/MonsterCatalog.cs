@@ -9,14 +9,10 @@ public class MonsterCatalog : ScriptableObject
 
     public StageDefinition GetStageDefinition(int currentStage)
     {
-        // 정확한 스테이지가 있으면 사용. 없으면 이전 단계 중 가장 가까운 템플릿 재사용.
-        // 따라서 1, 5, 10 스테이지만 설정해도 중간 스테이지를 진행할 수 있다.
-        StageDefinition result = null;
-        foreach (var stage in stages)
-        {
-            if (stage == null || stage.stageNumber > currentStage) continue;
-            if (result == null || stage.stageNumber > result.stageNumber) result = stage;
-        }
-        return result;
+        if (stages == null || stages.Count == 0)
+            return null;
+
+        int stageNumber = Mathf.Clamp(currentStage, 1, stages.Count);
+        return stages[stageNumber - 1];
     }
 }

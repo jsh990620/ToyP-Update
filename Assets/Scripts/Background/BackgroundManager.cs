@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 [DisallowMultipleComponent]
 public class BackgroundManager : MonoBehaviour
@@ -9,11 +10,15 @@ public class BackgroundManager : MonoBehaviour
     [SerializeField] private GameManager gameManager;
     [SerializeField] private Image fadeOverlay; // 상단 플레이 화면만 덮는 검은 Image
 
-    [Header("5스테이지 단위 맵 변경")]
+    [Header("10스테이지 단위 맵 변경")]
     [SerializeField] private GameObject[] stageBackgrounds;
 
-    [Header("스테이지 번호 기준 (1부터 시작하면 체크)")]
-    [SerializeField] private bool isOneBasedStage = true;
+    [Header("맵 이름")]
+    [SerializeField] private TMP_Text mapNameText;
+    [SerializeField] private string[] mapNames = { "푸른들판", "깊은 숲", "설산" };
+    [SerializeField, Min(0f)] private float mapNameHoldTime = 1f;
+    private bool shownEntry;
+    private enum TransitionKind { Entry, Change, Loop }
 
     [Header("맵 전환 암전 연출 타이밍 (초)")]
     [SerializeField] private float bossDeathWaitTime = 0.8f; // 보스 죽는 모션 대기 시간
@@ -30,8 +35,13 @@ public class BackgroundManager : MonoBehaviour
         if (gameManager == null)
             gameManager = FindFirstObjectByType<GameManager>();
 
+        if (mapNameText) mapNameText.alpha = 0f;
         SetFadeAlpha(0f);
     }
+
+    private BackgroundScroller[] activeScrollers = System.Array.Empty<BackgroundScroller>();
+    private int pendingIndex = -1;
+    public bool IsTransitioning => transitionCoroutine != null;
 
     private void Start()
     {
@@ -40,8 +50,6 @@ public class BackgroundManager : MonoBehaviour
 
     private void Update()
     {
-        // 타이틀에서 Continue로 넘어올 때 Start() 시점에 Data가 아직 없었다면,
-        // Data가 준비된 첫 프레임에 암전 없이 즉시 해당 맵으로 세팅
         if (!hasInitializedStage)
         {
             TryInitializeFromSave();
@@ -52,8 +60,7 @@ public class BackgroundManager : MonoBehaviour
         if (stage != lastCheckedStage)
         {
             lastCheckedStage = stage;
-            // 일반 스테이지 변경 동기화 시에는 즉시 반영 (보스 암전은 TryStartStageTransition에서만 실행)
-            ApplyBackgroundImmediate(stage);
+            TryStartStageTransition();
         }
     }
 
@@ -62,12 +69,22 @@ public class BackgroundManager : MonoBehaviour
         if (gameManager == null)
             gameManager = FindFirstObjectByType<GameManager>();
 
-        if (gameManager == null || gameManager.Data == null) return;
+        if (gameManager == null || gameManager.Data == null || !gameManager.IsGameStarted) return;
 
         int initialStage = gameManager.Data.currentStage;
         lastCheckedStage = initialStage;
         hasInitializedStage = true;
-        ApplyBackgroundImmediate(initialStage);
+        if (stageBackgrounds != null && stageBackgrounds.Length > 0)
+        {
+            int index = CalculateTargetIndex(initialStage);
+            ActivateMap(index);
+            if (!shownEntry)
+            {
+                shownEntry = true;
+                SetFadeAlpha(1f);
+                StartTransition(index, TransitionKind.Entry);
+            }
+        }
     }
 
     private int GetCurrentStage()
@@ -75,13 +92,13 @@ public class BackgroundManager : MonoBehaviour
         if (gameManager != null && gameManager.Data != null)
             return gameManager.Data.currentStage;
 
-        return isOneBasedStage ? 1 : 0;
+        return 1;
     }
 
     private int CalculateTargetIndex(int currentStage)
     {
-        int adjustedStage = isOneBasedStage ? Mathf.Max(0, currentStage - 1) : Mathf.Max(0, currentStage);
-        return Mathf.Clamp(adjustedStage / 5, 0, stageBackgrounds.Length - 1);
+        int adjustedStage = Mathf.Max(1, currentStage) - 1;
+        return Mathf.Clamp(adjustedStage / 10, 0, stageBackgrounds.Length - 1);
     }
 
     /// <summary>
@@ -95,11 +112,11 @@ public class BackgroundManager : MonoBehaviour
         int stage = GetCurrentStage();
         int targetIndex = CalculateTargetIndex(stage);
 
-        if (targetIndex == currentBackgroundIndex) return false;
+        if (targetIndex == currentBackgroundIndex || targetIndex == pendingIndex) return false;
 
         lastCheckedStage = stage;
         hasInitializedStage = true;
-        StartTransition(targetIndex);
+        StartTransition(targetIndex, TransitionKind.Change);
         return true;
     }
 
@@ -108,60 +125,73 @@ public class BackgroundManager : MonoBehaviour
         return bossDeathWaitTime + fadeDuration + (blackHoldTime * 0.5f);
     }
 
-    private void ApplyBackgroundImmediate(int currentStage)
+    public void RequestLoop(BackgroundScroller source)
     {
-        if (stageBackgrounds == null || stageBackgrounds.Length == 0) return;
+        if (IsTransitioning || System.Array.IndexOf(activeScrollers, source) < 0) return;
+        StartTransition(currentBackgroundIndex, TransitionKind.Loop);
+    }
 
-        int targetIndex = CalculateTargetIndex(currentStage);
-        if (currentBackgroundIndex == targetIndex) return;
-
+    private void ActivateMap(int targetIndex)
+    {
         currentBackgroundIndex = targetIndex;
-
         for (int i = 0; i < stageBackgrounds.Length; i++)
         {
-            if (stageBackgrounds[i] == null) continue;
-            stageBackgrounds[i].SetActive(i == targetIndex);
+            if (stageBackgrounds[i]) stageBackgrounds[i].SetActive(i == targetIndex);
         }
+        var root = stageBackgrounds[targetIndex];
+        activeScrollers = root ? root.GetComponentsInChildren<BackgroundScroller>(true)
+            : System.Array.Empty<BackgroundScroller>();
+        foreach (var scroller in activeScrollers) scroller.BindManager(this);
     }
 
-    private void StartTransition(int targetIndex)
+    private void StartTransition(int targetIndex, TransitionKind kind)
     {
-        if (transitionCoroutine != null)
-            StopCoroutine(transitionCoroutine);
-
-        transitionCoroutine = StartCoroutine(TransitionBackgroundRoutine(targetIndex));
+        if (transitionCoroutine != null) StopCoroutine(transitionCoroutine);
+        if (mapNameText) mapNameText.alpha = 0f;
+        pendingIndex = targetIndex;
+        transitionCoroutine = StartCoroutine(Transition(targetIndex, kind));
     }
 
-    private IEnumerator TransitionBackgroundRoutine(int targetIndex)
+    private IEnumerator Transition(int targetIndex, TransitionKind kind)
     {
-        // 1. 보스 죽는 모션이 끝날 때까지 기존 맵 유지
-        if (bossDeathWaitTime > 0f)
+        if (kind == TransitionKind.Change && bossDeathWaitTime > 0f)
             yield return new WaitForSeconds(bossDeathWaitTime);
 
-        // 2. 플레이 화면 페이드 아웃 (투명 -> 검은색 암전)
-        yield return StartCoroutine(FadeRoutine(0f, 1f, fadeDuration));
+        float alpha = fadeOverlay ? fadeOverlay.color.a : 0f;
+        if (kind != TransitionKind.Entry) yield return FadeRoutine(alpha, 1f, fadeDuration);
+        if (targetIndex != currentBackgroundIndex) ActivateMap(targetIndex);
+        foreach (var scroller in activeScrollers) scroller.Rewind();
 
-        // 3. 완전히 어두워진 상태에서 다음 맵으로 배경 교체
-        currentBackgroundIndex = targetIndex;
-        for (int i = 0; i < stageBackgrounds.Length; i++)
+        bool showName = kind != TransitionKind.Loop && mapNameText && mapNames != null
+            && targetIndex < mapNames.Length && !string.IsNullOrWhiteSpace(mapNames[targetIndex]);
+        float hold = blackHoldTime;
+        if (showName)
         {
-            if (stageBackgrounds[i] == null) continue;
-            stageBackgrounds[i].SetActive(i == targetIndex);
+            mapNameText.text = mapNames[targetIndex];
+            mapNameText.alpha = 1f;
+            hold = Mathf.Max(hold, mapNameHoldTime);
         }
-
-        if (blackHoldTime > 0f)
-            yield return new WaitForSeconds(blackHoldTime);
-
-        // 4. 새 맵과 새 스테이지 몬스터가 준비된 상태로 페이드 인 (검은색 -> 투명)
-        yield return StartCoroutine(FadeRoutine(1f, 0f, fadeDuration));
-
+        if (hold > 0f) yield return new WaitForSeconds(hold);
+        yield return FadeRoutine(1f, 0f, fadeDuration, showName);
+        pendingIndex = -1;
         transitionCoroutine = null;
     }
 
-    private IEnumerator FadeRoutine(float startAlpha, float endAlpha, float duration)
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        transitionCoroutine = null;
+        pendingIndex = -1;
+        hasInitializedStage = false;
+        if (mapNameText) mapNameText.alpha = 0f;
+        SetFadeAlpha(0f);
+    }
+
+    private IEnumerator FadeRoutine(float startAlpha, float endAlpha, float duration, bool fadeName = false)
     {
         if (fadeOverlay == null || duration <= 0f)
         {
+            if (fadeName) mapNameText.alpha = endAlpha;
             SetFadeAlpha(endAlpha);
             yield break;
         }
@@ -173,10 +203,12 @@ public class BackgroundManager : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / duration);
             float alpha = Mathf.SmoothStep(startAlpha, endAlpha, t);
             SetFadeAlpha(alpha);
+            if (fadeName) mapNameText.alpha = alpha;
             yield return null;
         }
 
         SetFadeAlpha(endAlpha);
+        if (fadeName) mapNameText.alpha = endAlpha;
     }
 
     private void SetFadeAlpha(float alpha)
