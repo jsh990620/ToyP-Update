@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage_5
   m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
   stageNumber: 1
-  killsToUnlockBoss: 1
+  killsToUnlockBoss: 2
   normalMonsters:
   - {fileID: 11400000, guid: a8fe6951c2d137c42896eef390ff93b8, type: 2}
   - {fileID: 11400000, guid: 2de2095eaea94db459f304f9a906f5c8, type: 2}

@@ -19,6 +19,6 @@ MonoBehaviour:
   attack: 5
   defense: 0
   goldReward: 40
-  expReward: 10
+  expReward: 3000
   lampDropChance: 0.25
   lampReward: 1
