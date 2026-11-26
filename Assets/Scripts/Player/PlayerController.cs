@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("Animator Parameters (실제 SPUM 컨트롤러에 맞게 입력)")]
     [SerializeField] private string attackTrigger = "Attack";
+    [SerializeField] private string critAttackTrigger = "CritAttack";
     [SerializeField] private string hitTrigger = "";
     [SerializeField] private string deathTrigger = "";
     [SerializeField] private string runBool = "";
@@ -47,6 +48,11 @@ public class PlayerController : MonoBehaviour
 
         if (!HasParameter(attackTrigger, AnimatorControllerParameterType.Trigger))
             Debug.LogWarning($"PlayerController: Attack Trigger '{attackTrigger}'를 SPUM Animator에서 찾지 못했습니다.", this);
+            
+        if (!string.IsNullOrWhiteSpace(critAttackTrigger) &&
+                !HasParameter(critAttackTrigger, AnimatorControllerParameterType.Trigger))
+            Debug.LogWarning($"PlayerController: Critical Attack Trigger '{critAttackTrigger}'를 SPUM Animator에서 찾지 못했습니다.", this);
+
     }
 
     private void OnEnable()
@@ -67,6 +73,7 @@ public class PlayerController : MonoBehaviour
         // 중복 구독을 방지합니다.
         Unsubscribe();
         battleManager.PlayerAttacked += HandlePlayerAttacked;
+        battleManager.EnemyDamaged += HandleEnemyDamaged;
         battleManager.EnemyAttacked += HandleEnemyAttacked;
         battleManager.EnemySpawned += HandleEnemySpawned;
         battleManager.CombatStarted += HandleCombatStarted;
@@ -76,6 +83,7 @@ public class PlayerController : MonoBehaviour
     {
         if (battleManager == null) return;
         battleManager.PlayerAttacked -= HandlePlayerAttacked;
+        battleManager.EnemyDamaged -= HandleEnemyDamaged;
         battleManager.EnemyAttacked -= HandleEnemyAttacked;
         battleManager.EnemySpawned -= HandleEnemySpawned;
         battleManager.CombatStarted -= HandleCombatStarted;
@@ -85,6 +93,17 @@ public class PlayerController : MonoBehaviour
     {
         if (isDead) return;
         TrySetTrigger(attackTrigger);
+    }
+    
+    private void HandleEnemyDamaged(int damage, bool isCritical)
+    {
+        if (isDead || !isCritical) return;
+
+        // 일반 공격 트리거가 대기 중이면 크리티컬 연출과 겹치지 않게 정리
+        if (HasParameter(attackTrigger, AnimatorControllerParameterType.Trigger))
+            spumAnimator.ResetTrigger(attackTrigger);
+
+        TrySetTrigger(critAttackTrigger);
     }
 
     private void HandleEnemyAttacked()
@@ -103,6 +122,7 @@ public class PlayerController : MonoBehaviour
             TrySetTrigger(hitTrigger);
         }
     }
+
 
     private void HandleEnemySpawned(EnemySnapshot enemy)
     {
