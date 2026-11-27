@@ -19,7 +19,7 @@ public class GameData
     public int level = 1;
     public long exp;
     public long gold;
-    public int lamps = 10;
+    public int lamps = 3;
 
     public int attackUpgradeLevel;
     public int hpUpgradeLevel;
