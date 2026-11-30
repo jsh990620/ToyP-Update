@@ -28,6 +28,15 @@ public class PlayerVisual : MonoBehaviour
     [SerializeField] private Sprite unequippedLeftArm;
     [SerializeField] private Sprite unequippedRightArm;
 
+    [Header("기본 오른손 검 (비워 두면 프리팹의 무기 스프라이트 사용)")]
+    [SerializeField] private Sprite defaultWeaponSprite;
+
+    private void Awake()
+    {
+        if (defaultWeaponSprite == null && weaponRenderer != null)
+            defaultWeaponSprite = weaponRenderer.sprite;
+    }
+
     public void InitializeEquipment(EquipmentManager manager)
     {
         if (equipment != null) equipment.Changed -= RefreshEquipment;
@@ -69,7 +78,7 @@ public class PlayerVisual : MonoBehaviour
     {
         SetPart(shieldRenderer, shield != null ? shield.shieldSprite : null);
         SetPart(capeRenderer, cape != null ? cape.capeSprite : null);
-        SetPart(weaponRenderer, weapon != null ? weapon.weaponSprite : null);
+        SetPart(weaponRenderer, weapon != null ? weapon.weaponSprite : null, defaultWeaponSprite);
         SetPart(helmetRenderer, helmet != null ? helmet.helmetSprite : null);
         SetPart(armorBodyRenderer, armor != null ? armor.bodySprite : null, unequippedBody);
         SetPart(armorLeftArmRenderer, shoulders != null ? shoulders.leftArmSprite : null, unequippedLeftArm);
