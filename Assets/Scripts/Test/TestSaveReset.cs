@@ -11,12 +11,17 @@ public class TestSaveReset : MonoBehaviour
     [Header("세이브 파일 이름 (기본: save.json)")]
     [SerializeField] private string saveFileName = "save.json";
 
+    private readonly InputAction resetTestSaveAction =
+        new InputAction("ResetTestSave", InputActionType.Button, "<Keyboard>/space");
+
+    private void OnEnable() => resetTestSaveAction.Enable();
+    private void OnDisable() => resetTestSaveAction.Disable();
+    private void OnDestroy() => resetTestSaveAction.Dispose();
+
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
+        if (resetTestSaveAction.WasPressedThisFrame())
             ResetWithGoldAndRestart();
-        }
     }
 
     public void ResetWithGoldAndRestart()

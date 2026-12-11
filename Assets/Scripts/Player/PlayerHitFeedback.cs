@@ -22,7 +22,6 @@ public class PlayerHitFeedback : MonoBehaviour
     private Color[] originalColors;
     private Coroutine flashCoroutine;
     private Coroutine damageTextCoroutine;
-    private int previousHp;
 
     private void Start()
     {
@@ -39,19 +38,14 @@ public class PlayerHitFeedback : MonoBehaviour
         for (int i = 0; i < sprites.Length; i++)
             originalColors[i] = sprites[i].color;
 
-        previousHp = battle.PlayerHp;
         if (damageText != null) damageText.gameObject.SetActive(false);
 
-        battle.EnemyAttacked += OnEnemyAttacked;
+        battle.PlayerDamaged += OnPlayerDamaged;
         battle.EnemySpawned += OnEnemySpawned;
     }
 
-    private void OnEnemyAttacked()
+    private void OnPlayerDamaged(int damageTaken)
     {
-        int hpNow = battle.PlayerHp;
-        int damageTaken = Mathf.Max(0, previousHp - hpNow);
-        previousHp = hpNow;
-        if (damageTaken <= 0) return;
 
         if (flashCoroutine != null) StopCoroutine(flashCoroutine);
         RestoreSprites();
@@ -66,8 +60,6 @@ public class PlayerHitFeedback : MonoBehaviour
 
     private void OnEnemySpawned(EnemySnapshot enemy)
     {
-        // BattleManager가 사망 후 HP를 회복한 상태와 일치시키기 위해 갱신한다.
-        previousHp = battle.PlayerHp;
         if (flashCoroutine != null)
         {
             StopCoroutine(flashCoroutine);
@@ -106,7 +98,7 @@ public class PlayerHitFeedback : MonoBehaviour
     {
         if (battle != null)
         {
-            battle.EnemyAttacked -= OnEnemyAttacked;
+            battle.PlayerDamaged -= OnPlayerDamaged;
             battle.EnemySpawned -= OnEnemySpawned;
         }
         if (flashCoroutine != null) StopCoroutine(flashCoroutine);

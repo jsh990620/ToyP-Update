@@ -1,7 +1,5 @@
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
-#endif
 
 public class DebugCheat : MonoBehaviour
 {
@@ -17,23 +15,17 @@ public class DebugCheat : MonoBehaviour
             battleManager = FindFirstObjectByType<BattleManager>();
     }
 
+    private readonly InputAction applyTestCheatAction =
+        new InputAction("ApplyTestCheat", InputActionType.Button, "<Keyboard>/space");
+
+    private void OnEnable() => applyTestCheatAction.Enable();
+    private void OnDisable() => applyTestCheatAction.Disable();
+    private void OnDestroy() => applyTestCheatAction.Dispose();
+
     private void Update()
     {
-        bool pressedSpace = false;
-
-#if ENABLE_INPUT_SYSTEM
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-            pressedSpace = true;
-#endif
-#if ENABLE_LEGACY_INPUT_MANAGER
-        if (Input.GetKeyDown(KeyCode.Space))
-            pressedSpace = true;
-#endif
-
-        if (pressedSpace)
-        {
+        if (applyTestCheatAction.WasPressedThisFrame())
             ApplyTestCheat();
-        }
     }
 
     [ContextMenu("테스트 치트 즉시 실행 (Lv.9 + 5만 골드)")]
