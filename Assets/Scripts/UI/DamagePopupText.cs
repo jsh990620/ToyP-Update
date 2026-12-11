@@ -1,6 +1,6 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Pool;
 
 public class DamagePopupText : MonoBehaviour
 {
@@ -8,61 +8,73 @@ public class DamagePopupText : MonoBehaviour
 
     [Header("연출 설정")]
     [SerializeField] private float floatSpeed = 1.2f;
-    [SerializeField] private float duration = 0.55f;
+    [SerializeField, Min(0f)] private float duration = 0.55f;
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color critColor = new Color(1f, 0.85f, 0.15f, 1f);
     [SerializeField] private float critScaleMultiplier = 1.3f;
 
-    public void Setup(int damage, bool isCritical)
+    private IObjectPool<DamagePopupText> pool;
+    private Vector3 originalScale;
+    private Vector3 startPosition;
+    private Vector3 startScale;
+    private Color startColor;
+    private float elapsed;
+
+    internal void BindPool(IObjectPool<DamagePopupText> owner)
     {
+        pool = owner;
+        originalScale = transform.localScale;
         if (textMesh == null)
             textMesh = GetComponentInChildren<TMP_Text>(true);
+    }
+
+    internal void ResetForReuse()
+    {
+        elapsed = 0f;
+        transform.localScale = originalScale;
+        if (textMesh != null)
+        {
+            textMesh.text = string.Empty;
+            textMesh.color = normalColor;
+        }
+    }
+
+    internal void Play(Vector3 position, int damage, bool isCritical)
+    {
         if (textMesh == null)
         {
-            Destroy(gameObject);
+            pool.Release(this);
             return;
         }
 
-        if (isCritical)
-        {
-            textMesh.text = $"{damage:N0}!";
-            textMesh.color = critColor;
-            transform.localScale *= critScaleMultiplier;
-        }
-        else
-        {
-            textMesh.text = $"{damage:N0}";
-            textMesh.color = normalColor;
-        }
+        transform.SetPositionAndRotation(position, Quaternion.identity);
+        textMesh.text = isCritical ? $"{damage:N0}!" : $"{damage:N0}";
+        startColor = isCritical ? critColor : normalColor;
+        textMesh.color = startColor;
+        startPosition = position;
+        startScale = isCritical ? originalScale * critScaleMultiplier : originalScale;
+        transform.localScale = startScale;
 
-        StartCoroutine(AnimateAndDestroy());
+        gameObject.SetActive(true);
     }
 
-    private IEnumerator AnimateAndDestroy()
+    private void Update()
     {
-        float elapsed = 0f;
-        Color startColor = textMesh.color;
-        Vector3 startScale = transform.localScale;
-
-        while (elapsed < duration)
+        if (elapsed >= duration)
         {
-            elapsed += Time.deltaTime;
-            float t = elapsed / duration;
-
-            transform.position += Vector3.up * (floatSpeed * Time.deltaTime);
-
-            float punch = t < 0.2f ? Mathf.Lerp(1.2f, 1f, t / 0.2f) : 1f;
-            transform.localScale = startScale * punch;
-
-            if (t > 0.5f)
-            {
-                float alpha = Mathf.Lerp(1f, 0f, (t - 0.5f) / 0.5f);
-                textMesh.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
-            }
-
-            yield return null;
+            pool.Release(this);
+            return;
         }
 
-        Destroy(gameObject);
+        elapsed += Time.deltaTime;
+        float t = Mathf.Clamp01(elapsed / duration);
+        float rise = 1f - (1f - t) * (1f - t);
+        Vector3 endPosition = startPosition + Vector3.up * (floatSpeed * duration);
+        transform.position = Vector3.Lerp(startPosition, endPosition, rise);
+        transform.localScale = startScale * Mathf.SmoothStep(1.2f, 1f, t / 0.2f);
+
+        Color color = startColor;
+        color.a *= 1f - Mathf.SmoothStep(0f, 1f, (t - 0.5f) / 0.5f);
+        textMesh.color = color;
     }
 }

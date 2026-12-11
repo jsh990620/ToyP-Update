@@ -36,6 +36,7 @@ public class BattleManager : MonoBehaviour
     public event Action CombatStarted;
     public event Action PlayerAttacked;
     public event Action EnemyAttacked;
+    public event Action<int> PlayerDamaged;
     public event Action<EnemySnapshot> EnemyKilled;
     public event Action<EnemySnapshot> EnemySpawned;
     public event Action<int, bool> EnemyDamaged;
@@ -166,8 +167,10 @@ public class BattleManager : MonoBehaviour
     {
         if (enemy == null) return;
 
-        playerHp = Mathf.Max(0, playerHp - Mathf.Max(1, enemy.Attack));
+        int damage = Mathf.Min(playerHp, Mathf.Max(1, enemy.Attack));
+        playerHp -= damage;
         EnemyAttacked?.Invoke();
+        if (damage > 0) PlayerDamaged?.Invoke(damage);
         Changed?.Invoke();
 
         if (playerHp > 0) return;
